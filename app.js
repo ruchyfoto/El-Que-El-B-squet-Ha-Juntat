@@ -23,57 +23,82 @@ var CHALL=[
  'Posa-li un renom nou i explica per què.'
 ];
 var STEP=50;
-var Q=[
- "Quina cançó t'ha acompanyat més aquesta setmana?",
- "Si demà tinguessis el dia lliure, què faries?",
- "Quin és el pitjor consell que t'han donat mai?",
- "Quina és la teva excusa preferida per no fer exercici?",
- "Quin superpoder petit i inútil voldries tenir?",
- "Què has menjat avui que t'hagi fet feliç?",
- "Quin va ser el teu millor partit o entrenament de la temporada?",
- "Quina és la cosa més rara que has fet per diversió?",
- "Si poguessis viure un any a qualsevol ciutat, quina triaries?",
- "Quin és el record més vergonyós que ara et fa riure?",
- "Quina sèrie o pel·lícula pots veure mil vegades?",
- "Què t'ha sorprès avui?",
- "Quina és la millor cosa que t'ha passat aquesta setmana?",
- "Si fossis d'un altre esport, quin series?",
- "Quina és la manera més ràpida de posar-te de mal humor?",
- "I la manera més ràpida de posar-te de bon humor?",
- "Quin sobrenom tens o has tingut que et faci gràcia?",
- "Quin menjar no tornaries a tastar mai més?",
- "Quin viatge tens pendent de fer?",
- "Quin és el teu hàbit més estrany?",
- "Què t'agradaria aprendre a fer aquest any?",
- "Quina és la millor cosa que has comprat aquest mes?",
- "Descriu el teu dia amb tres paraules.",
- "Quina mania teva creus que fa més gràcia als altres?",
- "Si fossis entrenador o entrenadora, quin seria el teu lema?",
- "Quina app del mòbil no podries esborrar?",
- "Quin és el millor lloc on has dormit mai?",
- "Qui o què t'ha fet riure més avui?",
- "Quin va ser el teu primer ídol esportiu?",
- "Què no pot faltar mai en un dia perfecte?",
- "Amb qui soparíes, viu o mort, si poguessis triar qualsevol persona?",
- "Quina cosa petita et fa sentir millor quan estàs fet pols?",
- "Quina és la teva pitjor habilitat?",
- "Què faries si demà guanyessis la loteria?",
- "Quin és el millor detall que algú ha tingut amb tu?",
- "Quina és la cosa que més trobes a faltar ara mateix?",
- "Quin animal series i per què?",
- "Quin és el teu lloc preferit de la teva ciutat?",
- "Quina és la cosa més útil que saps fer?",
- "Quina jugada de bàsquet no oblidaràs mai?",
- "Quin plat posaries al teu menú perfecte?",
- "Quina paraula o frase dius massa?",
- "Quin és el millor regal que has rebut mai?",
- "Si el teu dia fos un partit, quin seria el marcador i per què?",
- "Quin mal costum t'agradaria deixar?",
- "Quin és el teu proper petit repte?",
- "Quina cosa et fa una mica de por, però t'agradaria provar?",
- "Quin és el millor moment del teu dia?",
- "Digues una cosa que has après aquesta setmana."
-];
+var FACTS=[
+ "Els pops tenen tres cors: dos envien la sang a les brànquies i un la fa arribar a la resta del cos.",
+ "La mel gairebé no es fa malbé: s'han trobat pots de mel de milers d'anys en tombes egípcies que encara eren comestibles.",
+ "El bàsquet el va inventar James Naismith el 1891. Els primers partits es jugaven amb cistelles de préssecs que tenien fons, i algú havia de pujar a recollir la pilota cada vegada que s'anotava.",
+ "La cistella de bàsquet és a 3,05 metres d'alçada, i no ha canviat des de la primera, fa més de cent anys.",
+ "El primer partit de bàsquet de la història es va jugar amb nou jugadors per equip.",
+ "El rècord de punts en un partit de la NBA és de 100, de Wilt Chamberlain, el 1962.",
+ "Pau Gasol va ser el primer jugador espanyol campió de la NBA, el 2009 amb els Lakers.",
+ "Michael Jordan no va entrar a l'equip principal del seu institut el segon any. Diu que això el va motivar a entrenar més.",
+ "La línia de triple de la FIBA és a 6,75 metres de la cistella.",
+ "El bàsquet és esport olímpic masculí des del 1936, als Jocs de Berlín.",
+ "Els flamencs neixen de color gris: el rosa els ve dels pigments dels aliments que mengen.",
+ "A tot el món cauen uns 40 llamps cada segon.",
+ "A Venus un dia dura més que un any: triga més a girar sobre si mateix que a fer la volta al Sol.",
+ "Els plàtans són lleugerament radioactius pel potassi que contenen, però és totalment inofensiu.",
+ "La llengua d'una balena blava pot pesar tant com un elefant.",
+ "Els koales tenen empremtes dactilars gairebé idèntiques a les humanes.",
+ "Austràlia té més camells salvatges que cap altre país del món.",
+ "Els wombats fan caques en forma de cub.",
+ "Austràlia és més ampla que el diàmetre de la Lluna.",
+ "A Austràlia les estacions són al revés que aquí: Nadal arriba en ple estiu.",
+ "La Gran Barrera de Corall és l'estructura viva més gran del món i fa uns 2.300 quilòmetres.",
+ "La coberta de l'Òpera de Sydney està feta amb més d'un milió de teules ceràmiques.",
+ "Els ornitorrincs són mamífers, però ponen ous.",
+ "El nom d'Austràlia ve del llatí «terra australis», que vol dir «terra del sud».",
+ "La construcció de la Sagrada Família va començar el 1882 i encara no s'ha acabat.",
+ "Els castells, les torres humanes catalanes, són Patrimoni Immaterial de la Humanitat per la UNESCO des del 2010.",
+ "El català es parla en quatre estats: Andorra, Espanya, França i Itàlia (a l'Alguer).",
+ "Andorra és l'únic país del món on el català és l'única llengua oficial.",
+ "Un adult té 206 ossos, però un nadó en neix amb uns 300 que es van soldant.",
+ "L'os més petit del cos humà és l'estrep, dins de l'orella.",
+ "El cor humà batega unes 100.000 vegades al dia.",
+ "No et pots fer pessigolles a tu mateix perquè el teu cervell ja preveu el moviment.",
+ "Abraçar allibera oxitocina, l'hormona que ajuda a crear vincle.",
+ "Segons un estudi, un petó llarg pot fer passar uns 80 milions de bacteris d'una boca a l'altra.",
+ "La llum del Sol triga uns 8 minuts i 20 segons a arribar a la Terra.",
+ "Un dia a Mart dura uns 24 hores i 37 minuts, molt semblant al nostre.",
+ "Olympus Mons, a Mart, és el volcà més gran del sistema solar: fa unes dues vegades i mitja l'alçada de l'Everest.",
+ "Saturn flotaria a l'aigua, perquè és menys dens que ella.",
+ "La Gran Muralla xinesa no es veu a simple vista des de l'espai.",
+ "Les abelles ballen per explicar a les altres on hi ha les flors.",
+ "Una formiga pot arribar a aixecar entre 10 i 50 vegades el seu pes.",
+ "Els dofins dormen amb només la meitat del cervell alhora.",
+ "Els gats dormen entre 12 i 16 hores al dia.",
+ "Les girafes tenen set vèrtebres al coll, igual que nosaltres.",
+ "Les tortugues marines tornen a pondre a la platja on van néixer.",
+ "El colibrí és l'únic ocell que pot volar cap enrere.",
+ "El pingüí emperador mascle incuba l'ou damunt dels peus durant uns dos mesos.",
+ "Els ratpenats són els únics mamífers que volen de veritat.",
+ "Un panda pot passar fins a 14 hores al dia menjant bambú.",
+ "Les llúdries marines es donen la mà quan dormen perquè el corrent no les separi.",
+ "Alguns pingüins ofereixen una pedra a la seva parella com a regal.",
+ "Els albatros fan parella durant molts anys i fins i tot es fan danses per reconèixer-se.",
+ "La Terra gira a uns 1.600 quilòmetres per hora a l'equador.",
+ "La Lluna s'allunya de la Terra uns 3,8 centímetres cada any.",
+ "La llum pot donar set voltes i mitja a la Terra en un sol segon.",
+ "El so no es pot propagar en el buit, per això a l'espai no s'escolta res.",
+ "Una cullerada de material d'una estrella de neutrons pesaria milers de milions de tones.",
+ "Coneixem millor la superfície de la Lluna que el fons dels oceans.",
+ "Fa uns 6.000 anys el Sàhara era verd, ple de rius i llacs.",
+ "L'Everest creix uns 4 mil·límetres cada any.",
+ "El 71% de la superfície de la Terra és coberta d'aigua.",
+ "Al món es parlen més de 7.000 llengües.",
+ "Els grans de cafè són en realitat les llavors d'una baia.",
+ "Una síndria és aproximadament un 92% aigua.",
+ "Una maduixa té unes 200 llavors a la pell.",
+ "Els tomàquets van arribar a Europa des d'Amèrica al segle XVI.",
+ "Els antics mesoamericans prenien la xocolata com una beguda amarga i especiada.",
+ "El primer SMS de la història es va enviar el 1992 i deia «Merry Christmas».",
+ "El primer correu electrònic es va enviar el 1971.",
+ "La paraula «robot» ve del txec «robota», que vol dir treball forçat, i la va popularitzar una obra de teatre del 1920.",
+ "El nostre cos conté més de 30 bilions de cèl·lules.",
+ "Els óssos polars tenen la pell negra i el pèl transparent.",
+ "Un llamp pot escalfar l'aire fins a cinc vegades més que la superfície del Sol.",
+ "Les cebes no et fan plorar pel tall, sinó per un gas que alliberen i que irrita els ulls."
+ ];
 var T=[
  ["Platja","Muntanya"],["Pizza","Sushi"],["Matinar","Vetllar"],["Gat","Gos"],["Dolç","Salat"],
  ["Cinema","Sèrie"],["Estiu","Hivern"],["Llegir","Veure una pel·li"],["Cafè","Te"],["Xocolata","Gelat"],
@@ -162,30 +187,54 @@ function saveAns(row,after){
   api.saveAnswer(row).then(function(){if(after)after();}).catch(function(e){toast(saveErr(e));}).then(function(){gSaving=false;});
 }
 function nameChip(p){return h('span',{class:'nm2'},h('span',{class:'dot',style:'background:var(--'+p+')'}),nm(p));}
+var fSaving=false;
+function factFor(day,dn){
+  var ad=(S.facts||[]).filter(function(f){return f.show_day===day;})[0];
+  return ad?{text:ad.text,by:ad.from_player}:{text:FACTS[((dn%FACTS.length)+FACTS.length)%FACTS.length],by:null};
+}
+function nextFactDay(day){
+  var used={},p=day.split('-'),i,k;
+  (S.facts||[]).forEach(function(f){used[f.show_day]=1;});
+  for(i=1;i<400;i++){
+    var d=new Date(Date.UTC(+p[0],+p[1]-1,+p[2]+i));
+    k=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate());
+    if(!used[k])return k;
+  }
+  return k;
+}
+function fmtFactDay(k){return new Date(k+'T12:00:00').toLocaleDateString('ca',{day:'numeric',month:'long'});}
 function renderGames(){
   var z=$('games');
   if(!ready()||!S.who){z.replaceChildren();return;}
   var prev=document.getElementById('qans'),keep=prev?prev.value:'',had=prev&&document.activeElement===prev;
   var me=S.who,ot=other(me),day=gameDay(),dn=dayNum(day);
 
-  /* pregunta del dia */
-  var qtext=Q[dn%Q.length],mine=ans(day,'q',0,me),theirs=ans(day,'q',0,ot),qbody;
-  if(!mine){
-    var ta=h('textarea',{id:'qans',maxlength:'300',placeholder:'La teva resposta'});ta.value=keep;
-    var bt=h('button',{class:'btn '+me,type:'button'},'Respondre · +'+QPTS);
-    bt.addEventListener('click',function(){
-      var t=ta.value.trim();if(!t){toast('Escriu una resposta.');ta.focus();return;}
-      bt.disabled=true;
-      saveAns({day:day,game:'q',slot:0,player:me,answer:t,prompt:qtext},function(){toast('+'+QPTS+' per a '+nm(me));});
-    });
-    qbody=h('div',null,ta,bt,h('p',{class:'tiny',style:'margin:8px 0 0'},theirs?nm(ot)+' ja ha respost. La veuràs quan responguis.':nm(ot)+' encara no ha respost.'));
-    if(had)setTimeout(function(){var f=document.getElementById('qans');if(f)f.focus({preventScroll:true});},0);
-  }else if(!theirs){
-    qbody=h('div',null,h('div',{class:'ans'},nameChip(me),h('p',null,mine.answer)),h('p',{class:'tiny',style:'margin:8px 0 0'},'Esperant que '+nm(ot)+' respongui.'));
-  }else{
-    qbody=h('div',{class:'pair'},[me,ot].map(function(p){return h('div',{class:'ans'},nameChip(p),h('p',null,ans(day,'q',0,p).answer));}));
-  }
-  var qcard=h('div',{class:'game'},h('div',{class:'k'},'Pregunta del dia'),h('p',{class:'qt'},qtext),qbody);
+  /* dada curiosa del dia */
+  var fct=factFor(day,dn),factIn=prev?prev.value:'';
+  var ft=h('textarea',{id:'qans',maxlength:'300',placeholder:'Escriu una dada curiosa (que sigui certa!)'});ft.value=factIn;
+  var fb=h('button',{class:'btn sm '+me,type:'button'},'Afegir-la');
+  fb.addEventListener('click',function(){
+    var t=ft.value.trim();
+    if(t.length<8){toast('Escriu una mica més.');ft.focus();return;}
+    if(fSaving)return;
+    var sd=nextFactDay(day);fSaving=true;fb.disabled=true;ft.value='';
+    api.addFact({text:t,from_player:me,show_day:sd}).then(function(){toast('Afegida. Sortirà el '+fmtFactDay(sd)+'.');})
+      .catch(function(e){ft.value=t;toast(saveErr(e));}).then(function(){fSaving=false;fb.disabled=false;});
+  });
+  var mineQ=(S.facts||[]).filter(function(f){return f.from_player===me&&f.show_day>day;}).sort(function(x,y){return x.show_day<y.show_day?-1:1;});
+  var queue=mineQ.length?h('div',{class:'fqueue'},h('div',{class:'tiny'},'Les teves dades pendents:'),mineQ.map(function(f){
+    return h('div',{class:'fq'},h('span',null,h('b',null,fmtFactDay(f.show_day)+': '),f.text),
+      h('button',{class:'link',type:'button',onclick:function(){if(confirm('Esborrar aquesta dada?'))lAct(function(){return api.delFact(f.id);});}},'Esborra'));
+  })):null;
+  var past=[1,2,3,4,5].map(function(i){
+    var d=new Date(dn*864e5-i*864e5),k=d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate()),ff=factFor(k,dn-i);
+    return h('div',{class:'pl'},h('b',null,fmtFactDay(k)+': '),ff.text);
+  });
+  var fcard=h('div',{class:'game fact'},h('div',{class:'k'},'Dada curiosa del dia'),h('p',{class:'qt'},fct.text),
+    fct.by?h('p',{class:'tiny',style:'margin:0 0 8px'},'Afegida per '+nm(fct.by)+' ♥'):null,
+    h('details',{class:'hist',open:!!(factIn||(prev&&document.activeElement===prev))},h('summary',null,'Afegeix-ne una'),
+      h('p',{class:'tiny',style:'margin:6px 0'},'Sortirà el primer dia lliure a partir de demà, i l’altra persona la veurà aquell dia.'),ft,h('div',{class:'row',style:'margin-top:8px'},fb),queue),
+    h('details',{class:'hist'},h('summary',null,'Dades dels últims dies'),past));
 
   /* això o allò */
   var rows=[0,1,2].map(function(i){
@@ -227,9 +276,9 @@ function renderGames(){
     }
   });
   var hist=items.length?h('details',{class:'hist'},h('summary',null,'Dies anteriors'),items):null;
-  z.replaceChildren(h('section',{class:'card'},h('h2',null,'Jocs d\'avui'),
-    h('p',{class:'tiny',style:'margin:-4px 0 12px'},'Es reveles quan heu respost tots dos. Màxim '+(QPTS+3*TPTS)+' punts al dia.'),
-    qcard,tcard,hist));
+  z.replaceChildren(h('section',{class:'card'},h('h2',null,'Per avui'),
+    h('p',{class:'tiny',style:'margin:-4px 0 12px'},'Això o allò es revela quan heu triat tots dos. Màxim '+(3*TPTS)+' punts al dia.'),
+    fcard,tcard,hist));
 }
 
 /* ---------- abraçades ---------- */
@@ -1542,25 +1591,75 @@ function renderRewards(){
     h('div',{class:'two'},col('a'),col('b'))));
 }
 
+/* ---------- diari: totes les coses maques que us dieu, ordenades ---------- */
+S.dview='all';S.dq='';S.dcat='';S.dlim=40;
+function dayHead(ts){var t=new Date(ts).toLocaleDateString('ca',{weekday:'long',day:'numeric',month:'long'});return t.charAt(0).toUpperCase()+t.slice(1);}
+function monthHead(ts){var t=new Date(ts).toLocaleDateString('ca',{month:'long',year:'numeric'}).replace(' de ',' ').replace(' del ',' ');return t.charAt(0).toUpperCase()+t.slice(1);}
 function renderWall(){
-  var card=$('wallcard');
-  if(!ready()){card.hidden=true;return;}
-  card.hidden=false;
-  var wall=$('wall');wall.replaceChildren();
-  if(!S.moments.length){wall.append(h('div',{class:'empty'},'Encara no hi ha cap frase. La primera cosa maca ja és un punt.'));return;}
-  S.moments.slice(0,200).forEach(function(m){
-    var d=new Date(m.ts),c=catOf(m.cat);
-    var del;
-    if(S.confirmDel===m.id)del=h('span',null,
-      h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=null;api.deleteMoment(m.id).catch(function(e){toast(saveErr(e));});}},'Esborrar de debò'),' ',
-      h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=null;renderWall();}},'Cancel·lar'));
-    else del=h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=m.id;renderWall();}},'Esborrar');
-    wall.append(h('article',{class:'mom'},
-      h('div',{class:'sc '+m.speaker,'aria-label':m.pts+' punts'},'+'+m.pts),
-      h('blockquote',null,'“'+m.text+'”'),
-      h('div',{class:'by'},h('span',null,nm(m.speaker)),h('span',null,'· '+c.n),
-        h('span',null,'· '+d.toLocaleDateString('ca',{day:'numeric',month:'short'})+', '+pad(d.getHours())+':'+pad(d.getMinutes())),del)));
-  });
+  var z=$('diary');if(!z)return;
+  if(!ready()||!S.who){z.replaceChildren();return;}
+  var prev=document.getElementById('dsearch'),had=prev&&document.activeElement===prev;
+  var cnt={a:0,b:0};S.moments.forEach(function(m){if(cnt[m.speaker]!=null)cnt[m.speaker]++;});
+  var first=S.moments.length?S.moments[S.moments.length-1].ts:null;
+  var list=h('div',{id:'dlist'});
+  function drawList(){
+    var q=S.dq.trim().toLowerCase();
+    var rows=S.moments.filter(function(m){
+      return (S.dview==='all'||m.speaker===S.dview)&&(!S.dcat||m.cat===S.dcat)&&(!q||m.text.toLowerCase().indexOf(q)>=0);
+    });
+    var out=[],mk='',dk='';
+    if(!S.moments.length)out.push(h('div',{class:'empty'},'El diari està buit. La primera cosa maca ja és una pàgina.'));
+    else if(!rows.length)out.push(h('div',{class:'empty'},'No hi ha cap frase amb aquest filtre.'));
+    rows.slice(0,S.dlim).forEach(function(m){
+      var d=new Date(m.ts),c=catOf(m.cat),mm=monthHead(m.ts),dd=dayHead(m.ts),del;
+      if(mm!==mk){mk=mm;dk='';out.push(h('h3',{class:'dg-month'},mm));}
+      if(dd!==dk){dk=dd;out.push(h('div',{class:'dg-day'},dd));}
+      if(S.confirmDel===m.id)del=h('span',null,
+        h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=null;api.deleteMoment(m.id).catch(function(e){toast(saveErr(e));});}},'Esborrar de debò'),' ',
+        h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=null;renderWall();}},'Cancel·lar'));
+      else del=h('button',{class:'link',type:'button',onclick:function(){S.confirmDel=m.id;renderWall();}},'Esborrar');
+      out.push(h('article',{class:'de '+m.speaker},
+        h('div',{class:'dh'},h('span',{class:'dot',style:'background:var(--'+m.speaker+')'}),h('b',null,nm(m.speaker)),
+          h('span',{class:'dm'},pad(d.getHours())+':'+pad(d.getMinutes())+' · '+c.n),h('span',{class:'dp'},'+'+m.pts)),
+        h('blockquote',null,'“'+m.text+'”'),del));
+    });
+    if(rows.length>S.dlim)out.push(h('button',{class:'btn sm ghost',type:'button',onclick:function(){S.dlim+=40;drawList();}},'Mostra’n més ('+(rows.length-S.dlim)+')'));
+    list.replaceChildren.apply(list,out);
+  }
+  var seg=h('div',{class:'dseg',role:'tablist'},[['all','Tot junt'],['a',nm('a')],['b',nm('b')]].map(function(v){
+    return h('button',{type:'button',role:'tab','aria-selected':S.dview===v[0]?'true':'false',class:S.dview===v[0]?'on':'',onclick:function(){S.dview=v[0];S.dlim=40;renderWall();}},v[1]);
+  }));
+  var inp=h('input',{id:'dsearch',type:'search',placeholder:'Cerca una frase…',autocomplete:'off','aria-label':'Cerca al diari'});
+  inp.value=S.dq;inp.addEventListener('input',function(){S.dq=inp.value;S.dlim=40;drawList();});
+  var sel=h('select',{'aria-label':'Categoria'},h('option',{value:''},'Totes les categories'),CATS.concat([REPTE]).map(function(c){return h('option',{value:c.k},c.n);}));
+  sel.value=S.dcat;sel.addEventListener('change',function(){S.dcat=sel.value;S.dlim=40;drawList();});
+  drawList();
+  z.replaceChildren(h('section',{class:'card diary'},
+    h('h2',null,'El nostre diari'),
+    h('p',{class:'tiny',style:'margin:-4px 0 12px'},'Totes les coses maques que us heu dit'+(first?', des del '+new Date(first).toLocaleDateString('ca',{day:'numeric',month:'long'}):'')+'.'),
+    h('div',{class:'dsum'},['a','b'].map(function(p){return h('div',{class:'dst'},h('span',{class:'dot',style:'background:var(--'+p+')'}),h('b',null,String(cnt[p])),' '+(cnt[p]===1?'frase':'frases')+' de '+nm(p));})),
+    seg,h('div',{class:'dflt'},inp,sel),list));
+  if(had)setTimeout(function(){var f=document.getElementById('dsearch');if(f){f.focus({preventScroll:true});try{f.setSelectionRange(f.value.length,f.value.length);}catch(e){}}},0);
+}
+
+function agoTxt(ts){
+  var d=Math.floor((Date.now()-ts)/864e5);
+  if(d<14)return 'Fa '+d+' dies';
+  if(d<60)return 'Fa '+Math.round(d/7)+' setmanes';
+  return 'Fa '+Math.round(d/30)+' mesos';
+}
+function renderMemory(){
+  var z=$('memory');if(!z)return;
+  if(!ready()||!S.who){z.replaceChildren();return;}
+  var old=S.moments.filter(function(m){return Date.now()-m.ts>=7*864e5;});
+  if(!old.length){z.replaceChildren();return;}
+  var me=S.who,m=old[(dayNum(gameDay())*7)%old.length];
+  var who=m.speaker===me?'Vas dir a '+nm(other(me)):nm(m.speaker)+' et va dir';
+  z.replaceChildren(h('section',{class:'card memo'},
+    h('div',{class:'k'},agoTxt(m.ts)+' · '+new Date(m.ts).toLocaleDateString('ca',{day:'numeric',month:'long'})),
+    h('p',{class:'qt'},'“'+m.text+'”'),
+    h('p',{class:'tiny',style:'margin:0 0 10px'},who+' ♥'),
+    h('button',{class:'btn sm ghost',type:'button',onclick:function(){setTab('diari');}},'Veure al diari')));
 }
 
 function renderChallengeCard(){
@@ -1586,11 +1685,11 @@ function renderAll(){
   $('btn-colors').hidden=!(S.authed&&ready()&&S.who);
   $('btn-push').hidden=!(S.authed&&ready()&&S.who&&cfg.vapid);
   renderTabs();
-  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
+  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
 }
 
 /* ---------- pestanyes (per tenir l'app ordenada) ---------- */
-var TABS=[['inici','🏠','Inici'],['punts','🏀','Punts'],['jocs','🎮','Jocs'],['msg','💬','Missatges'],['mimos','💞','Mimos']];
+var TABS=[['inici','🏠','Inici'],['punts','🏀','Punts'],['jocs','🎮','Jocs'],['diari','📖','Diari'],['msg','💬','Missatges'],['mimos','💞','Mimos']];
 try{S.tab=localStorage.getItem('pp_tab')||'inici';}catch(e){S.tab='inici';}
 if(!TABS.some(function(t){return t[0]===S.tab;}))S.tab='inici';
 function tabCounts(){
@@ -1600,7 +1699,7 @@ function tabCounts(){
   c.msg=chatUnread()+S.letters.filter(function(x){return x.to_player===me&&x.arrive<=now&&!x.read;}).length;
   c.mimos=S.hugs.filter(function(x){return x.kind==='ask'&&x.status==='pending'&&x.from_player===ot;}).length+
     S.kisses.filter(function(x){return x.kind==='ask'&&x.status==='pending'&&x.from_player===ot;}).length;
-  c.jocs=S.c4.filter(function(x){return x.status==='playing'&&x.turn===me;}).length+((S.ai&&S.ai[dayKey(new Date())+'|q|0|'+me])?0:1);
+  c.jocs=S.c4.filter(function(x){return x.status==='playing'&&x.turn===me;}).length;
   c.punts=S.redeems.filter(function(x){return x.offerer===me&&x.status==='pending';}).length;
   c.inici=(S.advent||[]).filter(function(x){return x.to_player===me&&!x.opened;}).length;
   return c;
@@ -1668,6 +1767,8 @@ var api={
   sendLetter:function(r){return sb.from('pp_letters').insert(r).then(chk).then(loadAll);},
   readLetter:function(id){return sb.from('pp_letters').update({read_at:new Date().toISOString()}).eq('id',id).is('read_at',null).then(chk).then(loadAll);},
   sendSurprise:function(r){return sb.from('pp_surprises').insert(r).then(chk).then(loadAll);},
+  addFact:function(r){return sb.from('pp_facts').insert(r).then(chk).then(loadAll);},
+  delFact:function(id){return sb.from('pp_facts').delete().eq('id',id).then(chk).then(loadAll);},
   openAdvent:function(id){return sb.rpc('pp_advent_open',{p_id:id}).then(chk).then(loadAll);},
   seeSurprise:function(id){return sb.from('pp_surprises').update({seen_at:new Date().toISOString()}).eq('id',id).is('seen_at',null).then(chk).then(loadAll);},
   giveKiss:function(){var n=new Date();return sb.from('pp_kisses').insert({kind:'give',from_player:S.who,status:'done',day:dayKey(n)}).then(chk).then(loadAll);},
@@ -1685,6 +1786,8 @@ function saveErr(e){
   if(/last_seen/i.test(m))return 'Falta executar supabase_ultimavegada.sql a Supabase.';
   if(/petons al dia/i.test(m))return 'Ja has fet els '+KISSMAX+' petons d\'avui. Demà més!';
   if(/row-level security|permission|policy/i.test(m))return 'No tens permís: el teu correu no és a pp_allowed (o falta executar supabase.sql).';
+  if(/pp_facts/i.test(m)&&/does not exist|schema cache|relation|Could not find/i.test(m))return 'Falta executar supabase_dades.sql a Supabase.';
+  if(/duplicate key|unique/i.test(m)&&/show_day|pp_facts/i.test(m))return 'Aquell dia ja estava ocupat. Torna-ho a provar.';
   if(/does not exist|schema cache|relation|Could not find/i.test(m))return 'Falta una taula a Supabase: executa supabase.sql i supabase_jocs.sql.';
   if(/fetch|network|load failed/i.test(m))return 'No puc connectar amb Supabase.';
   return 'No s\'ha pogut guardar: '+m;
@@ -1720,7 +1823,8 @@ function loadAll(){
     sb.from('pp_dates').select('*'),
     sb.from('pp_kisses').select('*').order('ts',{ascending:false}).limit(500),
     sb.from('pp_surprises').select('*').order('ts',{ascending:false}).limit(100),
-    sb.from('pp_advent').select('*').order('day',{ascending:true})
+    sb.from('pp_advent').select('*').order('day',{ascending:true}),
+    sb.from('pp_facts').select('*').order('show_day',{ascending:true})
   ]).then(function(rs){
     var c=rs[0].data;
     var fx=cfg.names;
@@ -1739,14 +1843,15 @@ function loadAll(){
     S.dates=(rs[13]&&rs[13].data||[]).map(function(x){var p=x.since?/^(\d{4})-(\d{2})-(\d{2})/.exec(x.since):null;return {id:x.id,title:x.title,repeat:x.repeat,month:x.month,day:+x.day,since:p?{y:+p[1],m:+p[2],d:+p[3]}:null};});
     S.kisses=(rs[14]&&rs[14].data||[]).map(function(x){return {id:x.id,kind:x.kind,from_player:x.from_player,status:x.status,day:x.day,ret_day:x.ret_day,ts:new Date(x.ts).getTime()};});
     S.surprises=(rs[15]&&rs[15].data||[]).map(function(x){return {id:x.id,from_player:x.from_player,to_player:x.to_player,message:x.message,ts:new Date(x.ts).getTime(),seen:!!x.seen_at};});
+    S.facts=(rs[17]&&rs[17].data||[]).map(function(x){return {id:x.id,text:x.text,from_player:x.from_player,show_day:String(x.show_day).slice(0,10)};});
     S.advent=(rs[16]&&rs[16].data||[]).map(function(x){return {id:x.id,year:x.year,day:x.day,to_player:x.to_player,kind:x.kind,title:x.title,body:x.body,unlock:new Date(x.unlock_at).getTime(),opened:!!x.opened_at,by_user:x.by_user};});
     S.chat=(rs[12]&&rs[12].data||[]).map(function(x){return {id:x.id,from_player:x.from_player,body:x.body,ts:new Date(x.ts).getTime(),read:!!x.read_at};}).reverse();
     S.c4=(rs[11]&&rs[11].data||[]).map(function(x){return {id:x.id,starter:x.starter,board:x.board,turn:x.turn,status:x.status,winner:x.winner,last_by:x.last_by,moves:+x.moves,ts:new Date(x.ts).getTime()};});
     S.letters=(rs[7].data||[]).map(function(x){return {id:x.id,from_player:x.from_player,to_player:x.to_player,transport:x.transport,distance_km:x.distance_km,body:x.body,sent:new Date(x.sent_at).getTime(),arrive:new Date(x.arrive_at).getTime(),read:!!x.read_at};});
     S.ai={};S.answers.forEach(function(a){S.ai[a.day+'|'+a.game+'|'+a.slot+'|'+a.player]=a;});
-    if(S.editNames||document.activeElement&&(document.activeElement.id==='phrase'||document.activeElement.id==='qans')){
+    if(S.editNames||document.activeElement&&(document.activeElement.id==='phrase'||(document.activeElement.id==='qans'||document.activeElement.id==='dsearch'))){
       renderTabs();renderBoard();renderChallengeCard();renderRewards();renderWall();
-      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderLetters();renderAdd();}
+      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderLetters();renderAdd();}
     }else renderAll();
   }).catch(function(){toast('No he pogut carregar el marcador.');});
 }
