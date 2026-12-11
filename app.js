@@ -156,7 +156,7 @@ function catOf(k){return k==='repte'?REPTE:(CATS.filter(function(c){return c.k==
 function score(p){return S.moments.reduce(function(s,m){return m.speaker===p?s+(+m.pts||0):s;},0)+gamePts(p)+hugPts(p)+kissPts(p);}
 function level(p){return Math.floor(score(p)/STEP);}
 function streak(p){
-  var days={};S.moments.forEach(function(m){if(m.speaker===p)days[m.day]=1;});S.answers.forEach(function(a){if(a.player===p)days[a.day]=1;});S.hugs.forEach(function(x){if(x.from_player===p)days[x.day]=1;if(x.status==='returned'&&x.from_player!==p&&x.ret_day)days[x.ret_day]=1;});S.kisses.forEach(function(x){if(x.from_player===p)days[x.day]=1;if(x.status==='returned'&&x.from_player!==p&&x.ret_day)days[x.ret_day]=1;});
+  var days={};S.moments.forEach(function(m){if(m.speaker===p)days[m.day]=1;});S.answers.forEach(function(a){if(a.player===p)days[a.day]=1;});(S.trivia||[]).forEach(function(a){if(a.player===p)days[a.day]=1;});S.hugs.forEach(function(x){if(x.from_player===p)days[x.day]=1;if(x.status==='returned'&&x.from_player!==p&&x.ret_day)days[x.ret_day]=1;});S.kisses.forEach(function(x){if(x.from_player===p)days[x.day]=1;if(x.status==='returned'&&x.from_player!==p&&x.ret_day)days[x.ret_day]=1;});
   var d=new Date();d.setHours(12,0,0,0);
   if(!days[dayKey(d)])d.setDate(d.getDate()-1);
   var n=0;while(days[dayKey(d)]){n++;d.setDate(d.getDate()-1);}
@@ -173,7 +173,7 @@ function gameDay(){
 function dayNum(s){var p=s.split('-');return Math.floor(Date.UTC(+p[0],+p[1]-1,+p[2])/864e5);}
 function ans(day,game,slot,p){return S.ai[day+'|'+game+'|'+slot+'|'+p];}
 function gamePts(p){
-  var n=0;
+  var n=tvPts(p);
   S.answers.forEach(function(a){
     if(a.player!==p)return;
     if(a.game==='q')n+=QPTS;
@@ -203,6 +203,238 @@ function nextFactDay(day){
   return k;
 }
 function fmtFactDay(k){return new Date(k+'T12:00:00').toLocaleDateString('ca',{day:'numeric',month:'long'});}
+var TRIV=[["Geografia","Quina és la capital d'Austràlia?","Canberra","Sydney","Melbourne","Brisbane"],
+["Geografia","Quin és el riu més llarg d'Europa?","El Volga","El Danubi","El Rin","L'Ebre"],
+["Geografia","Quin és el país més gran del món per superfície?","Rússia","El Canadà","La Xina","Els Estats Units"],
+["Geografia","Quin és el desert calent més gran del món?","El Sàhara","El Gobi","El Kalahari","L'Atacama"],
+["Geografia","Quina és la capital del Canadà?","Ottawa","Toronto","Vancouver","Mont-real"],
+["Geografia","Quin és l'oceà més gran de la Terra?","El Pacífic","L'Atlàntic","L'Índic","L'Àrtic"],
+["Geografia","A quin continent és Egipte (majoritàriament)?","Àfrica","Àsia","Europa","Amèrica"],
+["Geografia","Quina és la muntanya més alta del món sobre el nivell del mar?","L'Everest","El K2","El Kilimanjaro","El Mont Blanc"],
+["Geografia","Quin país té forma de bota?","Itàlia","Grècia","Portugal","Croàcia"],
+["Geografia","Quina és la capital del Japó?","Tòquio","Kyoto","Osaka","Seül"],
+["Geografia","Quin riu passa per París?","El Sena","El Roine","El Loira","El Garona"],
+["Geografia","Quin és l'únic continent que no té països?","L'Antàrtida","Oceania","Europa","Àsia"],
+["Geografia","Quina és la capital del Brasil?","Brasília","Rio de Janeiro","São Paulo","Salvador"],
+["Geografia","Quin és el llac més profund del món?","El Baikal","El Superior","El Victòria","El Tanganyika"],
+["Geografia","Quina és la capital de Nova Zelanda?","Wellington","Auckland","Christchurch","Queenstown"],
+["Geografia","A quin país és Machu Picchu?","Perú","Mèxic","Bolívia","Colòmbia"],
+["Geografia","Quin estret separa Europa i Àfrica a l'oest de la Mediterrània?","L'estret de Gibraltar","El Bòsfor","El canal de la Mànega","L'estret de Messina"],
+["Geografia","Quina és la ciutat més poblada de l'Estat espanyol?","Madrid","Barcelona","València","Sevilla"],
+["Geografia","Quin país té Reykjavík com a capital?","Islàndia","Noruega","Finlàndia","Irlanda"],
+["Geografia","Quin és el país més poblat del món actualment?","L'Índia","La Xina","Els Estats Units","Indonèsia"],
+["Geografia","Quina és la capital de Portugal?","Lisboa","Porto","Coïmbra","Faro"],
+["Geografia","Quin és el cim més alt de Catalunya?","La Pica d'Estats","L'Aneto","El Puigmal","El Montseny"],
+["Geografia","Quina és la capital d'Escòcia?","Edimburg","Glasgow","Aberdeen","Dundee"],
+["Geografia","Quina és la ciutat més gran d'Austràlia?","Sydney","Melbourne","Brisbane","Perth"],
+["Geografia","A quin estat australià és Brisbane?","Queensland","Nova Gal·les del Sud","Victòria","Austràlia Occidental"],
+["Geografia","Com es diu el gran monòlit vermell al centre d'Austràlia?","Uluru","El mont Kosciuszko","El mont Wellington","Cradle Mountain"],
+["Història","En quin any va començar la Revolució Francesa?","1789","1492","1815","1914"],
+["Història","Qui va ser el primer ésser humà a trepitjar la Lluna?","Neil Armstrong","Buzz Aldrin","Iuri Gagarin","Michael Collins"],
+["Història","En quin any va caure el mur de Berlín?","1989","1961","1975","1991"],
+["Història","Quin navegant va arribar a Amèrica el 1492 amb tres caravel·les?","Cristòfor Colom","Vasco da Gama","Magallanes","Amerigo Vespucci"],
+["Història","Quina civilització va construir Machu Picchu?","Els inques","Els asteques","Els maies","Els olmeques"],
+["Història","En quin any va acabar la Segona Guerra Mundial?","1945","1939","1918","1950"],
+["Història","Qui va ser la primera dona a guanyar un Premi Nobel?","Marie Curie","Rosalind Franklin","Mare Teresa de Calcuta","Florence Nightingale"],
+["Història","Quin imperi tenia Cuzco com a capital?","L'Imperi Inca","L'Imperi Asteca","L'Imperi Romà","L'Imperi Otomà"],
+["Història","En quin any va arribar l'home a la Lluna?","1969","1957","1972","1961"],
+["Història","Qui va ser el primer president dels Estats Units?","George Washington","Abraham Lincoln","Thomas Jefferson","John Adams"],
+["Història","En quina ciutat es van celebrar els Jocs Olímpics del 1992?","Barcelona","Atlanta","Seül","Los Angeles"],
+["Història","En quin any va caure Constantinoble en mans dels otomans?","1453","1492","1204","1571"],
+["Història","Quin faraó és famós per la seva tomba descoberta el 1922?","Tutankamon","Ramsès II","Keops","Akenaton"],
+["Història","Quin dia és la Diada Nacional de Catalunya?","L'11 de setembre","El 23 d'abril","El 24 de juny","L'1 d'octubre"],
+["Història","Qui va ser l'últim tsar de Rússia?","Nicolau II","Alexandre III","Ivan el Terrible","Pere el Gran"],
+["Història","Qui van fer el primer vol amb motor, el 1903?","Els germans Wright","Els germans Lumière","Els germans Montgolfier","Els germans Marx"],
+["Història","Qui va ser el primer ésser humà a l'espai?","Iuri Gagarin","Neil Armstrong","Alan Shepard","Buzz Aldrin"],
+["Ciència","Quin és el planeta més proper al Sol?","Mercuri","Venus","Mart","Júpiter"],
+["Ciència","Quants ossos té un adult?","206","156","306","256"],
+["Ciència","Quin gas és el més abundant a l'aire que respirem?","El nitrogen","L'oxigen","El diòxid de carboni","L'hidrogen"],
+["Ciència","Quin és el símbol químic de l'or?","Au","Ag","Or","Go"],
+["Ciència","Quina és la fórmula química de l'aigua?","H₂O","CO₂","O₂","NaCl"],
+["Ciència","Quants planetes té el sistema solar?","8","9","7","10"],
+["Ciència","Quin és l'òrgan més gran del cos humà?","La pell","El fetge","Els pulmons","L'intestí"],
+["Ciència","Quin és l'únic metall líquid a temperatura ambient?","El mercuri","El ferro","El coure","L'alumini"],
+["Ciència","Quina és la velocitat aproximada de la llum?","300.000 km/s","30.000 km/s","3.000 km/s","3.000.000 km/s"],
+["Ciència","Qui va formular la teoria de la relativitat?","Albert Einstein","Isaac Newton","Niels Bohr","Galileu Galilei"],
+["Ciència","Quin planeta és conegut com «el planeta vermell»?","Mart","Venus","Saturn","Mercuri"],
+["Ciència","Quin és l'element més abundant de l'univers?","L'hidrogen","L'heli","L'oxigen","El carboni"],
+["Ciència","Qui va descobrir la penicil·lina?","Alexander Fleming","Louis Pasteur","Marie Curie","Charles Darwin"],
+["Ciència","A quants graus bull l'aigua al nivell del mar?","100 °C","90 °C","120 °C","80 °C"],
+["Ciència","De quin element està fet principalment un diamant?","Carboni","Quars","Calci","Ferro"],
+["Ciència","Quin instrument serveix per mesurar la temperatura?","El termòmetre","El baròmetre","L'higròmetre","L'anemòmetre"],
+["Ciència","Quin planeta és famós pels seus anells?","Saturn","Mart","Mercuri","Venus"],
+["Ciència","Quina és la velocitat aproximada del so a l'aire?","340 m/s","34 m/s","3.400 m/s","3 m/s"],
+["Ciència","Quants graus sumen els angles d'un triangle?","180","90","360","270"],
+["Ciència","Quina vitamina ens ajuda a produir el sol a la pell?","La vitamina D","La vitamina C","La vitamina A","La vitamina B12"],
+["Ciència","Quin planeta és el més gran del sistema solar?","Júpiter","Saturn","Neptú","La Terra"],
+["Natura","Quin és l'animal terrestre més ràpid?","El guepard","El lleó","El cavall","L'antílop"],
+["Natura","Quin és l'animal més gran del món?","La balena blava","L'elefant africà","El tauró balena","La girafa"],
+["Natura","Quantes potes té una aranya?","8","6","10","4"],
+["Natura","De quin color és la sang dels pops?","Blava","Vermella","Verda","Transparent"],
+["Natura","Quin ocell que no vola viu a l'Antàrtida?","El pingüí","L'albatros","El colibrí","El pelicà"],
+["Natura","Quin animal salta i és símbol d'Austràlia?","El cangur","El koala","El wombat","El dingo"],
+["Natura","Quin arbre produeix glans?","El roure","El pi","L'om","L'avet"],
+["Natura","Quin animal fa servir l'ecolocalització per volar de nit?","El ratpenat","El mussol","El colibrí","L'àguila"],
+["Natura","Quin mamífer posa ous?","L'ornitorrinc","El cangur","El ratpenat","El dofí"],
+["Natura","Quin és el peix més gran del món?","El tauró balena","La balena blava","El tauró blanc","El peix espasa"],
+["Natura","Quina part de la planta fa principalment la fotosíntesi?","Les fulles","Les arrels","La tija","Les flors"],
+["Natura","Quin insecte produeix mel?","L'abella","La vespa","El borinot","La formiga"],
+["Natura","Quin tipus d'animal és una balena?","Un mamífer","Un peix","Un rèptil","Un amfibi"],
+["Natura","Quants cors té un pop?","Tres","Un","Dos","Quatre"],
+["Natura","Quin animal de Madagascar té la cua anellada en blanc i negre?","El lèmur","El mandril","La mangosta","El lloro"],
+["Esport","Quants jugadors d'un equip són a la pista alhora al bàsquet?","5","6","7","4"],
+["Esport","Quants punts val una cistella llançada des de darrere de la línia de tres?","3","2","4","1"],
+["Esport","A quin esport es juga a Wimbledon?","Tennis","Golf","Cricket","Rugbi"],
+["Esport","Cada quants anys se celebren els Jocs Olímpics d'estiu?","Cada 4 anys","Cada 2 anys","Cada 3 anys","Cada 5 anys"],
+["Esport","Quin país va guanyar el Mundial de futbol del 2010?","Espanya","Alemanya","Països Baixos","Brasil"],
+["Esport","Quants jugadors té un equip de futbol al camp?","11","10","9","12"],
+["Esport","Quin jugador va portar el número 23 als Chicago Bulls?","Michael Jordan","Scottie Pippen","Dennis Rodman","Magic Johnson"],
+["Esport","Quants minuts dura un quart de bàsquet FIBA?","10","12","15","20"],
+["Esport","Quin equip de bàsquet juga al Palau Blaugrana?","El FC Barcelona","El Joventut","El Real Madrid","El Baskonia"],
+["Esport","Quant fa de llarg una pista de bàsquet FIBA?","28 metres","20 metres","35 metres","24 metres"],
+["Esport","Quin esport practica Rafael Nadal?","Tennis","Golf","Pàdel","Futbol"],
+["Esport","En quin país es va inventar el bàsquet?","Els Estats Units","El Canadà","Anglaterra","Espanya"],
+["Esport","Quants segons té un equip per llançar a cistella al bàsquet FIBA?","24","30","20","35"],
+["Esport","De quin color és el mallot del líder del Tour de França?","Groc","Verd","Blanc","Vermell"],
+["Esport","Quin jugador té el rècord de punts de tota la història de la NBA?","LeBron James","Kareem Abdul-Jabbar","Michael Jordan","Kobe Bryant"],
+["Esport","Quants anells té la bandera olímpica?","5","4","6","7"],
+["Esport","Quants jugadors té un equip de voleibol al camp?","6","5","7","8"],
+["Esport","Quin any es va fundar el FC Barcelona?","1899","1902","1910","1920"],
+["Esport","Quin país va guanyar el Mundial de bàsquet del 2006?","Espanya","Grècia","Els Estats Units","Argentina"],
+["Esport","Quin any va guanyar Espanya el seu primer Mundial de futbol?","2010","2006","2014","2008"],
+["Cultura","Qui va pintar la «Mona Lisa»?","Leonardo da Vinci","Miquel Àngel","Rafael","Caravaggio"],
+["Cultura","Qui va pintar «La nit estrellada»?","Vincent van Gogh","Claude Monet","Pablo Picasso","Salvador Dalí"],
+["Cultura","Qui va compondre «Les quatre estacions»?","Antonio Vivaldi","J. S. Bach","Mozart","Beethoven"],
+["Cultura","Quin pintor és famós pels rellotges tous?","Salvador Dalí","Joan Miró","Pablo Picasso","Antoni Tàpies"],
+["Cultura","Qui va escriure «Romeu i Julieta»?","William Shakespeare","Charles Dickens","Oscar Wilde","Molière"],
+["Cultura","Qui va escriure «Cent anys de solitud»?","Gabriel García Márquez","Mario Vargas Llosa","Jorge Luis Borges","Julio Cortázar"],
+["Cultura","A quina pel·lícula apareix el personatge de Simba?","El rei lleó","Bambi","Dumbo","El llibre de la selva"],
+["Cultura","Qui va dirigir «Titanic» (1997)?","James Cameron","Steven Spielberg","Ridley Scott","Christopher Nolan"],
+["Cultura","A quina ciutat és el Museu del Louvre?","París","Londres","Roma","Madrid"],
+["Cultura","Qui va escriure «La plaça del Diamant»?","Mercè Rodoreda","Carme Riera","Maria Aurèlia Capmany","Ana María Matute"],
+["Cultura","Qui va escriure «Canigó»?","Jacint Verdaguer","Joan Maragall","Ramon Llull","Ausiàs March"],
+["Cultura","Quin grup britànic va fer «Hey Jude»?","The Beatles","The Rolling Stones","Queen","Pink Floyd"],
+["Cultura","Quin cantant és conegut com «el rei del pop»?","Michael Jackson","Elvis Presley","Prince","Justin Timberlake"],
+["Cultura","Quin arquitecte va dissenyar la Sagrada Família?","Antoni Gaudí","Lluís Domènech i Montaner","Josep Puig i Cadafalch","Le Corbusier"],
+["Cultura","Quin personatge de «El Senyor dels Anells» ha de portar l'Anell fins a Mordor?","Frodo","Gandalf","Aragorn","Legolas"],
+["Cultura","Quin bruixot protagonista té una cicatriu en forma de llamp?","Harry Potter","Gandalf","Merlí","Dumbledore"],
+["Cultura","Quin pintor va fer el «Guernica»?","Pablo Picasso","Salvador Dalí","Joan Miró","Francisco de Goya"],
+["Cultura","Quants colors té tradicionalment l'arc de Sant Martí?","7","5","6","8"],
+["Cultura","Quin grup va fer «Bohemian Rhapsody»?","Queen","Led Zeppelin","The Who","Genesis"],
+["Cultura","A quina pel·lícula de Pixar un robot neteja la Terra?","WALL·E","Cars","Up","Brave"],
+["Cultura","Qui va crear Mickey Mouse?","Walt Disney","Tex Avery","Matt Groening","Hanna-Barbera"],
+["Cultura","Quantes cordes té una guitarra clàssica?","6","4","5","7"],
+["Cultura","Qui va escriure «El Quixot»?","Miguel de Cervantes","Lope de Vega","Quevedo","Calderón de la Barca"],
+["Cultura","Qui va pintar el sostre de la Capella Sixtina?","Miquel Àngel","Leonardo da Vinci","Rafael","Botticelli"],
+["Cultura","D'on és originari el flamenc?","Espanya","Portugal","Mèxic","Cuba"],
+["Catalunya","Quina és la capital de Catalunya?","Barcelona","Girona","Tarragona","Lleida"],
+["Catalunya","Quin riu desemboca al delta que porta el seu nom, a Tarragona?","L'Ebre","El Llobregat","El Ter","El Segre"],
+["Catalunya","Quina festa se celebra la nit del 23 de juny?","Sant Joan","Sant Jordi","La Mercè","Nadal"],
+["Catalunya","Quin dia se celebra Sant Jordi?","El 23 d'abril","El 24 de juny","El 12 d'octubre","El 6 de gener"],
+["Catalunya","Com es diu el ball tradicional català en rotllana?","La sardana","El ball de bastons","La jota","El flamenc"],
+["Catalunya","Quin és el santuari de la patrona de Catalunya?","Montserrat","Núria","Meritxell","El Miracle"],
+["Catalunya","Quin dolç es menja per Tots Sants?","Els panellets","El torró","El tortell de Reis","La crema catalana"],
+["Catalunya","Quin tronc «caga» regals per Nadal a Catalunya?","El Tió","El Caganer","El Pessebre","El Tortell"],
+["Menjar","De quin país és originària la pizza?","Itàlia","Grècia","França","Turquia"],
+["Menjar","De quin país és originari el sushi?","El Japó","La Xina","Corea","Tailàndia"],
+["Menjar","Quin ingredient principal té el guacamole?","L'alvocat","El tomàquet","El pebrot","El cogombre"],
+["Menjar","Quina fruita seca s'utilitza per fer el massapà?","L'ametlla","La nou","L'avellana","El cacauet"],
+["Menjar","Quin formatge tradicional porta la pizza margarida?","La mozzarella","El gorgonzola","El cheddar","El manxec"],
+["Menjar","Quin és l'ingredient principal del hummus?","Els cigrons","Les llenties","Les mongetes","Els pèsols"],
+["Menjar","Quina espècia dona color groc a la paella?","El safrà","El pebre vermell","El comí","La canyella"],
+["Menjar","Quina fruita és la base del vi?","El raïm","La poma","La pruna","La cirera"],
+["Menjar","D'on es creu que és originari el cafè?","Etiòpia","Colòmbia","Brasil","Vietnam"],
+["Menjar","De quin país és l'origami, l'art de plegar paper?","El Japó","La Xina","Corea","Tailàndia"],
+["Menjar","Quin color s'obté barrejant blau i groc?","Verd","Taronja","Lila","Marró"],
+["Varis","Quin és l'idioma amb més parlants nadius del món?","El mandarí","L'anglès","L'espanyol","L'hindi"],
+["Varis","Quants dies té un any de traspàs?","366","365","364","367"],
+["Varis","Quants segons té una hora?","3.600","360","6.000","1.800"],
+["Varis","Quin nombre és la L en xifres romanes?","50","5","500","100"],
+["Varis","Quants costats té un hexàgon?","6","5","7","8"],
+["Varis","Quant fa 12 × 12?","144","124","122","148"],
+["Varis","Quin d'aquests és un nombre primer?","17","15","21","27"],
+["Varis","Quin animal té el logotip de Ferrari?","Un cavall","Un lleó","Un toro","Una àguila"],
+["Varis","Quina marca de cotxes té un toro al logotip?","Lamborghini","Ferrari","Porsche","Audi"],
+["Varis","Quina aerolínia australiana té un cangur al logotip?","Qantas","Virgin Australia","Jetstar","Rex"],
+["Varis","Què significa ATC a l'aviació?","Control de trànsit aeri","Autorització tècnica de combustible","Avió de transport civil","Altímetre de tres canals"]];
+/* ---------- trivial: una pregunta al dia + extres (ordre fix: afegeix-ne sempre al final) ---------- */
+var TVD=2,TVX=1,TVXMAX=5;
+var tvPerm=(function(){var a=TRIV.map(function(_,i){return i;}),t=20261211;
+  function r(){t=(t+0x6D2B79F5)|0;var x=Math.imul(t^(t>>>15),1|t);x=(x+Math.imul(x^(x>>>7),61|x))^x;return((x^(x>>>14))>>>0)/4294967296;}
+  for(var i=a.length-1;i>0;i--){var j=Math.floor(r()*(i+1)),k=a[i];a[i]=a[j];a[j]=k;}return a;})();
+function tvOpts(id){
+  var q=TRIV[id],o=[{t:q[2],ok:true},{t:q[3],ok:false},{t:q[4],ok:false},{t:q[5],ok:false}],t=id*2654435761%4294967296;
+  function r(){t=(t+0x6D2B79F5)|0;var x=Math.imul(t^(t>>>15),1|t);x=(x+Math.imul(x^(x>>>7),61|x))^x;return((x^(x>>>14))>>>0)/4294967296;}
+  for(var i=3;i>0;i--){var j=Math.floor(r()*(i+1)),k=o[i];o[i]=o[j];o[j]=k;}
+  return o;
+}
+function tvDaily(day){return tvPerm[dayNum(day)%tvPerm.length];}
+function tvRows(p){return (S.trivia||[]).filter(function(x){return x.player===p;});}
+function tvPts(p){
+  var n=0,per={};
+  tvRows(p).slice().sort(function(a,b){return a.ts-b.ts;}).forEach(function(x){
+    if(!x.ok)return;
+    if(x.daily)n+=TVD;else{per[x.day]=(per[x.day]||0)+1;if(per[x.day]<=TVXMAX)n+=TVX;}
+  });
+  return n;
+}
+function tvExtraToday(p,day){return tvRows(p).filter(function(x){return !x.daily&&x.ok&&x.day===day;}).length;}
+function tvNext(p,day,skip){
+  var mine={};tvRows(p).forEach(function(x){mine[x.qid]=1;});
+  var d=tvDaily(day),i;
+  for(i=0;i<tvPerm.length;i++){var id=tvPerm[i];if(!mine[id]&&id!==d&&id!==skip)return id;}
+  return null;
+}
+var tvSaving=false;
+function renderTrivia(){
+  var z=$('trivia');if(!z)return;
+  if(!ready()||!S.who){z.replaceChildren();return;}
+  var me=S.who,ot=other(me),day=gameDay(),dq=tvDaily(day);
+  var mine={},theirs={};tvRows(me).forEach(function(x){mine[x.qid]=x;});tvRows(ot).forEach(function(x){theirs[x.qid]=x;});
+  var id=(S.tvDay===day&&S.tvCur!=null)?S.tvCur:dq;
+  if(id==null){
+    z.replaceChildren(h('section',{class:'card trv'},h('h2',null,'Trivial'),h('p',{class:'tiny'},'Has contestat totes les preguntes que hi ha! N’afegirem de noves aviat.')));return;
+  }
+  var q=TRIV[id],opts=tvOpts(id),row=mine[id],isDaily=id===dq;
+  function answer(i){
+    if(tvSaving||mine[id])return;
+    tvSaving=true;S.tvCur=id;S.tvDay=day;
+    api.saveTrivia({player:me,qid:id,choice:i,ok:opts[i].ok,daily:isDaily,day:day})
+      .catch(function(e){toast(saveErr(e));}).then(function(){tvSaving=false;});
+  }
+  var btns=opts.map(function(o,i){
+    var cls='tvo';
+    if(row){if(o.ok)cls+=' good';else if(row.choice===i)cls+=' bad';}
+    return h('button',{type:'button',class:cls,disabled:!!row,onclick:function(){answer(i);}},
+      h('span',null,o.t),row&&o.ok?h('i',{'aria-hidden':'true'},'✓'):(row&&row.choice===i?h('i',{'aria-hidden':'true'},'✗'):null));
+  });
+  var res=null;
+  if(row){
+    var gained=row.ok?(isDaily?TVD:(tvExtraToday(me,day)<=TVXMAX?TVX:0)):0;
+    res=h('p',{class:'tvr '+(row.ok?'ok':'ko')},row.ok?('Correcte!'+(gained?' +'+gained+(gained===1?' punt':' punts'):'')):'Ben intentat! La resposta era «'+q[2]+'».');
+  }
+  var oth=null;
+  if(isDaily&&row){
+    var o=theirs[dq];
+    oth=h('p',{class:'tiny'},o?nm(ot)+(o.ok?' també l’ha encertada.':' l’ha fallada.'):nm(ot)+' encara no l’ha contestat.');
+  }
+  var nxt=null;
+  if(row){
+    var n2=tvNext(me,day,id);
+    nxt=n2!=null?h('button',{class:'btn sm '+me,type:'button',onclick:function(){S.tvCur=n2;S.tvDay=day;renderTrivia();}},'Una altra pregunta →'):h('p',{class:'tiny'},'Ja has contestat totes les preguntes!');
+  }
+  var st=['a','b'].map(function(p){var r=tvRows(p),k=r.filter(function(x){return x.ok;}).length;
+    return h('span',{class:'tvs'},h('span',{class:'dot',style:'background:var(--'+p+')'}),nm(p)+': '+k+'/'+r.length);});
+  var left=TRIV.length-tvRows(me).length;
+  z.replaceChildren(h('section',{class:'card trv'},
+    h('h2',null,'Trivial'),
+    h('p',{class:'tiny',style:'margin:-4px 0 12px'},'Una pregunta al dia (+'+TVD+') i, si en vols més, tantes com vulguis (+'+TVX+', fins a '+TVXMAX+' encerts extra al dia).'),
+    h('div',{class:'tvk'},isDaily?'Pregunta del dia':'Pregunta extra',h('span',null,q[0])),
+    h('p',{class:'qt'},q[1]),
+    h('div',{class:'tvl'},btns),res,oth,nxt,
+    h('div',{class:'tvst'},st,h('span',{class:'tvs'},left+' per contestar'))));
+}
+
 function renderGames(){
   var z=$('games');
   if(!ready()||!S.who){z.replaceChildren();return;}
@@ -1685,7 +1917,7 @@ function renderAll(){
   $('btn-colors').hidden=!(S.authed&&ready()&&S.who);
   $('btn-push').hidden=!(S.authed&&ready()&&S.who&&cfg.vapid);
   renderTabs();
-  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
+  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderTrivia();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
 }
 
 /* ---------- pestanyes (per tenir l'app ordenada) ---------- */
@@ -1767,6 +1999,7 @@ var api={
   sendLetter:function(r){return sb.from('pp_letters').insert(r).then(chk).then(loadAll);},
   readLetter:function(id){return sb.from('pp_letters').update({read_at:new Date().toISOString()}).eq('id',id).is('read_at',null).then(chk).then(loadAll);},
   sendSurprise:function(r){return sb.from('pp_surprises').insert(r).then(chk).then(loadAll);},
+  saveTrivia:function(r){return sb.from('pp_trivia').insert(r).then(chk).then(loadAll);},
   addFact:function(r){return sb.from('pp_facts').insert(r).then(chk).then(loadAll);},
   delFact:function(id){return sb.from('pp_facts').delete().eq('id',id).then(chk).then(loadAll);},
   openAdvent:function(id){return sb.rpc('pp_advent_open',{p_id:id}).then(chk).then(loadAll);},
@@ -1824,7 +2057,8 @@ function loadAll(){
     sb.from('pp_kisses').select('*').order('ts',{ascending:false}).limit(500),
     sb.from('pp_surprises').select('*').order('ts',{ascending:false}).limit(100),
     sb.from('pp_advent').select('*').order('day',{ascending:true}),
-    sb.from('pp_facts').select('*').order('show_day',{ascending:true})
+    sb.from('pp_facts').select('*').order('show_day',{ascending:true}),
+    sb.from('pp_trivia').select('*').order('ts',{ascending:true}).limit(5000)
   ]).then(function(rs){
     var c=rs[0].data;
     var fx=cfg.names;
@@ -1843,6 +2077,7 @@ function loadAll(){
     S.dates=(rs[13]&&rs[13].data||[]).map(function(x){var p=x.since?/^(\d{4})-(\d{2})-(\d{2})/.exec(x.since):null;return {id:x.id,title:x.title,repeat:x.repeat,month:x.month,day:+x.day,since:p?{y:+p[1],m:+p[2],d:+p[3]}:null};});
     S.kisses=(rs[14]&&rs[14].data||[]).map(function(x){return {id:x.id,kind:x.kind,from_player:x.from_player,status:x.status,day:x.day,ret_day:x.ret_day,ts:new Date(x.ts).getTime()};});
     S.surprises=(rs[15]&&rs[15].data||[]).map(function(x){return {id:x.id,from_player:x.from_player,to_player:x.to_player,message:x.message,ts:new Date(x.ts).getTime(),seen:!!x.seen_at};});
+    S.trivia=(rs[18]&&rs[18].data||[]).map(function(x){return {player:x.player,qid:x.qid,choice:x.choice,ok:!!x.ok,daily:!!x.daily,day:x.day,ts:new Date(x.ts).getTime()};});
     S.facts=(rs[17]&&rs[17].data||[]).map(function(x){return {id:x.id,text:x.text,from_player:x.from_player,show_day:String(x.show_day).slice(0,10)};});
     S.advent=(rs[16]&&rs[16].data||[]).map(function(x){return {id:x.id,year:x.year,day:x.day,to_player:x.to_player,kind:x.kind,title:x.title,body:x.body,unlock:new Date(x.unlock_at).getTime(),opened:!!x.opened_at,by_user:x.by_user};});
     S.chat=(rs[12]&&rs[12].data||[]).map(function(x){return {id:x.id,from_player:x.from_player,body:x.body,ts:new Date(x.ts).getTime(),read:!!x.read_at};}).reverse();
@@ -1851,7 +2086,7 @@ function loadAll(){
     S.ai={};S.answers.forEach(function(a){S.ai[a.day+'|'+a.game+'|'+a.slot+'|'+a.player]=a;});
     if(S.editNames||document.activeElement&&(document.activeElement.id==='phrase'||(document.activeElement.id==='qans'||document.activeElement.id==='dsearch'))){
       renderTabs();renderBoard();renderChallengeCard();renderRewards();renderWall();
-      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderLetters();renderAdd();}
+      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderTrivia();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderLetters();renderAdd();}
     }else renderAll();
   }).catch(function(){toast('No he pogut carregar el marcador.');});
 }
