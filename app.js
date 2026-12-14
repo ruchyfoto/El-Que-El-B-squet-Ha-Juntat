@@ -435,6 +435,107 @@ function renderTrivia(){
     h('div',{class:'tvst'},st,h('span',{class:'tvs'},left+' per contestar'))));
 }
 
+/* ---------- calculadora d'hores: poses una hora i veus quina hora és a l'altra punta del món ---------- */
+var HC={side:'me',t:{h:12,m:0},ref:null,drag:null,init:false};
+function hcFmt(mins){mins=((mins%1440)+1440)%1440;return pad(Math.floor(mins/60))+':'+pad(mins%60);}
+function hcDur(m){var h=Math.floor(m/60),r=m%60;return (h?h+' h':'')+(h&&r?' ':'')+(r||!h?r+' min':'');}
+function hcDayTag(total){var d=Math.floor(total/1440);return d===0?'':(d>0?(d===1?' · demà':' · d’aquí '+d+' dies'):(d===-1?' · ahir':' · fa '+(-d)+' dies'));}
+function hcTzOff(tz,date){
+  var f=new Intl.DateTimeFormat('en-US',{timeZone:tz,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric',second:'numeric'}),o={};
+  f.formatToParts(date).forEach(function(x){o[x.type]=+x.value;});
+  return Math.round((Date.UTC(o.year,o.month-1,o.day,o.hour,o.minute,o.second)-Math.floor(date.getTime()/1000)*1000)/60000);
+}
+var HC_FB={a:{name:'Alella',tz:'Europe/Madrid'},b:{name:'Brisbane',tz:'Australia/Brisbane'}};
+function hcEnd(p){
+  var pl=S.places&&S.places[p],fb=HC_FB[p]||HC_FB.a,now=new Date(),off;
+  try{off=hcTzOff((pl&&pl.tz)||fb.tz,now);}catch(e){off=pl?placeOff(pl,now):-now.getTimezoneOffset();}
+  return {off:off,place:pl&&pl.name?shortPlace(pl.name):fb.name};
+}
+function hcSet(h,m){HC.t.h=((h%24)+24)%24;HC.t.m=((m%60)+60)%60;}
+function hcAdd(dh,dm){var tot=HC.t.h*60+HC.t.m+dh*60+dm;hcSet(Math.floor(tot/60),((tot%60)+60)%60);hcUpdate();}
+function hcNow(){
+  var me=S.who,e=hcEnd(me),n=new Date(),tot=Math.floor(n.getTime()/60000)+e.off,mm=((tot%1440)+1440)%1440;
+  HC.side='me';hcSet(Math.floor(mm/60),Math.round(mm%60/5)*5);
+}
+function renderHcalc(){
+  var z=$('hcalc');if(!z)return;
+  if(!ready()||!S.who){z.replaceChildren();HC.ref=null;return;}
+  if(HC.drag)return;
+  if(HC.ref&&z.contains(HC.ref.card)){hcUpdate();return;}
+  if(!HC.init){hcNow();HC.init=true;}
+  var R={};HC.ref=R;
+  var face=sv('svg',{viewBox:'0 0 200 200',class:'hcface',role:'img','aria-label':'Rellotge: arrossega les agulles per triar l’hora'});
+  face.append(sv('circle',{cx:100,cy:100,r:94,class:'hcr'}));
+  for(var i=0;i<60;i++){var an=i*6*Math.PI/180,big=i%5===0,r1=big?80:86,r2=90;
+    face.append(sv('line',{x1:100+Math.sin(an)*r1,y1:100-Math.cos(an)*r1,x2:100+Math.sin(an)*r2,y2:100-Math.cos(an)*r2,class:big?'hct big':'hct'}));}
+  for(var n=1;n<=12;n++){var a2=n*30*Math.PI/180,tx=sv('text',{x:100+Math.sin(a2)*66,y:100-Math.cos(a2)*66+5,class:'hcn','text-anchor':'middle'});tx.textContent=String(n);face.append(tx);}
+  R.hh=sv('line',{x1:100,y1:100,x2:100,y2:56,class:'hch'});R.mh=sv('line',{x1:100,y1:100,x2:100,y2:24,class:'hcm'});
+  R.ht=sv('circle',{r:11,class:'hck hh'});R.mt=sv('circle',{r:11,class:'hck mm'});
+  face.append(R.hh,R.mh,R.ht,R.mt,sv('circle',{cx:100,cy:100,r:5,class:'hcc'}));
+  function pt(ev){var b=face.getBoundingClientRect();return {x:(ev.clientX-b.left)/b.width*200,y:(ev.clientY-b.top)/b.height*200};}
+  face.addEventListener('pointerdown',function(ev){
+    var p=pt(ev),t=HC.t,ah=(t.h%12+t.m/60)*30*Math.PI/180,am=t.m*6*Math.PI/180;
+    var dh=Math.hypot(p.x-(100+Math.sin(ah)*44),p.y-(100-Math.cos(ah)*44)),dm=Math.hypot(p.x-(100+Math.sin(am)*76),p.y-(100-Math.cos(am)*76));
+    var rad=Math.hypot(p.x-100,p.y-100);
+    HC.drag=(rad<58&&dh<=dm+14)||dh+8<dm?'h':'m';
+    try{face.setPointerCapture(ev.pointerId);}catch(e){}
+    ev.preventDefault();hcMove(ev);
+  });
+  function hcMove(ev){
+    if(!HC.drag)return;var p=pt(ev),ang=Math.atan2(p.x-100,-(p.y-100))*180/Math.PI;if(ang<0)ang+=360;
+    var t=HC.t;
+    if(HC.drag==='m'){
+      var m=Math.round(ang/6)%60,pm=t.m,h=t.h;
+      if(pm>=45&&m<=15)h++;else if(pm<=15&&m>=45)h--;
+      hcSet(h,m);
+    }else{
+      hcSet((t.h>=12?12:0)+Math.round(ang/30)%12,t.m);
+    }
+    hcUpdate();
+  }
+  face.addEventListener('pointermove',hcMove);
+  function end(){HC.drag=null;}
+  face.addEventListener('pointerup',end);face.addEventListener('pointercancel',end);
+  function side(k){
+    var bt=h('button',{type:'button',class:'hcside','data-s':k,onclick:function(){if(HC.side!==k){var x=hcVals();HC.side=k;var v=k==='me'?x.me:x.ot;hcSet(Math.floor(((v%1440)+1440)%1440/60),((v%60)+60)%60);}hcUpdate();}},
+      h('span',{class:'hcw'},h('i',{class:'dot'}),h('b',{class:'hcnm'},'')),h('span',{class:'hcpl'},''),h('span',{class:'hct2'},''),h('span',{class:'hcdy'},''));
+    return bt;
+  }
+  R.me=side('me');R.ot=side('ot');
+  R.ampm=h('button',{type:'button',class:'btn sm ghost',onclick:function(){hcSet(HC.t.h+12,HC.t.m);hcUpdate();}},'');
+  var step=h('div',{class:'hcs'},[['−1 h',-1,0],['+1 h',1,0],['−5′',0,-5],['+5′',0,5]].map(function(x){return h('button',{type:'button',class:'btn sm ghost',onclick:function(){hcAdd(x[1],x[2]);}},x[0]);}));
+  R.diff=h('p',{class:'tiny hcdf'});
+  R.card=h('section',{class:'card hc'},h('h2',null,'Hora a l’altra punta del món'),
+    h('p',{class:'tiny',style:'margin:-4px 0 10px'},'Posa una hora arrossegant les agulles (la curta, hores; la llarga, minuts) i veuràs al moment quina hora és a l’altre lloc. Toca un dels dos per triar de quin costat poses l’hora.'),
+    h('div',{class:'hcpair'},R.me,R.ot),face,h('div',{class:'hcs'},R.ampm,h('button',{type:'button',class:'btn sm ghost',onclick:function(){hcNow();hcUpdate();}},'Ara')),step,R.diff);
+  z.replaceChildren(R.card);hcUpdate();
+}
+function hcVals(){
+  var me=S.who,ot=other(me),em=hcEnd(me),eo=hcEnd(ot),diff=eo.off-em.off,t=HC.t.h*60+HC.t.m;
+  return {me:HC.side==='me'?t:t-diff,ot:HC.side==='me'?t+diff:t,diff:diff,em:em,eo:eo};
+}
+function hcUpdate(){
+  var R=HC.ref;if(!R)return;
+  var t=HC.t,ah=(t.h%12+t.m/60)*30*Math.PI/180,am=t.m*6*Math.PI/180;
+  function pos(el,a,r){el.setAttribute('x2',100+Math.sin(a)*r);el.setAttribute('y2',100-Math.cos(a)*r);}
+  pos(R.hh,ah,44);pos(R.mh,am,76);
+  R.ht.setAttribute('cx',100+Math.sin(ah)*44);R.ht.setAttribute('cy',100-Math.cos(ah)*44);
+  R.mt.setAttribute('cx',100+Math.sin(am)*76);R.mt.setAttribute('cy',100-Math.cos(am)*76);
+  R.ampm.textContent=t.h>=12?'Tarda / nit · canvia a matí':'Matí · canvia a tarda';
+  var v=hcVals(),me=S.who,ot=other(me);
+  [['me',R.me,me,v.me,v.em],['ot',R.ot,ot,v.ot,v.eo]].forEach(function(x){
+    var el=x[1],on=HC.side===x[0];
+    var rel=on?0:Math.floor(x[3]/1440);
+    el.className='hcside '+x[2]+(on?' on':'');el.setAttribute('aria-pressed',on?'true':'false');
+    el.querySelector('.dot').style.background='var(--'+x[2]+')';
+    el.querySelector('.hcnm').textContent=nm(x[2]);
+    el.querySelector('.hcpl').textContent=x[4].place;
+    el.querySelector('.hct2').textContent=hcFmt(x[3]);
+    el.querySelector('.hcdy').textContent=on?'poses l’hora aquí':(rel===0?'el mateix dia':hcDayTag(rel*1440).replace(' · ',''));
+  });
+  var d=Math.abs(v.diff);
+  R.diff.textContent='Diferència horària ara: '+hcDur(d)+(v.diff>=0?' més a '+nm(ot):' menys a '+nm(ot))+'. El canvi d’hora d’Europa la fa variar sola (8 h a l’estiu, 9 h a l’hivern).';
+}
 function renderGames(){
   var z=$('games');
   if(!ready()||!S.who){z.replaceChildren();return;}
@@ -1917,7 +2018,7 @@ function renderAll(){
   $('btn-colors').hidden=!(S.authed&&ready()&&S.who);
   $('btn-push').hidden=!(S.authed&&ready()&&S.who&&cfg.vapid);
   renderTabs();
-  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderTrivia();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
+  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderTrivia();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderHcalc();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
 }
 
 /* ---------- pestanyes (per tenir l'app ordenada) ---------- */
@@ -2086,7 +2187,7 @@ function loadAll(){
     S.ai={};S.answers.forEach(function(a){S.ai[a.day+'|'+a.game+'|'+a.slot+'|'+a.player]=a;});
     if(S.editNames||document.activeElement&&(document.activeElement.id==='phrase'||(document.activeElement.id==='qans'||document.activeElement.id==='dsearch'))){
       renderTabs();renderBoard();renderChallengeCard();renderRewards();renderWall();
-      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderTrivia();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderLetters();renderAdd();}
+      if(!S.editNames){renderMeet();renderWorld();renderChat();renderCal();renderC4();renderShop();renderGames();renderTrivia();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderHcalc();renderLetters();renderAdd();}
     }else renderAll();
   }).catch(function(){toast('No he pogut carregar el marcador.');});
 }

@@ -405,3 +405,34 @@ body.hastabs .wrap{padding-bottom:88px}
 @media (prefers-color-scheme:dark){.tvr.ok{color:#6FCB9B}.tvr.ko{color:#F0708A}}
 .tvst{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding-top:10px;border-top:1px solid var(--line);font-size:.85rem;color:var(--muted)}
 .tvs{display:inline-flex;align-items:center;gap:6px}
+
+/* calculadora d'hores */
+.hc .hcface{display:block;width:min(100%,260px);margin:10px auto 4px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.hcr{fill:var(--surface);stroke:var(--line);stroke-width:2}
+.hct{stroke:var(--muted);stroke-width:1;opacity:.6}.hct.big{stroke-width:2.2;opacity:1}
+.hcn{fill:var(--fg);font:600 13px Figtree,system-ui,sans-serif}
+.hch{stroke:var(--fg);stroke-width:7;stroke-linecap:round}
+.hcm{stroke:var(--a);stroke-width:4;stroke-linecap:round}
+.hck{fill:var(--surface);stroke-width:3}.hck.hh{stroke:var(--fg)}.hck.mm{stroke:var(--a)}
+.hcc{fill:var(--fg)}
+.hcd{text-align:center;font:700 2.4rem/1.1 Figtree,system-ui,sans-serif;letter-spacing:.02em;margin:2px 0}
+.hcs{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.hcsel{display:flex;gap:8px;margin:0 0 4px}
+.hcsel[hidden],.hcdur[hidden],.hc button[hidden]{display:none}
+.hcsb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--muted);background:var(--soft);border:1.5px solid transparent;border-radius:14px;padding:8px;cursor:pointer}
+.hcsb b{font-size:1.2rem;color:var(--fg)}
+.hcsb.on{border-color:var(--fg);background:var(--surface)}
+.hcdur{display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap;margin:8px 0}
+.hcdur b{min-width:52px;text-align:center}
+.hcres{text-align:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.hcres .big{font:700 1.7rem/1.2 Figtree,system-ui,sans-serif;margin-bottom:4px}
+.hc .dseg{margin-bottom:6px}
+
+.hcpair{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:4px}
+.hcside{display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;color:var(--muted);background:var(--soft);border:2px solid transparent;border-radius:16px;padding:10px 6px;cursor:pointer;text-align:center}
+.hcside.on{background:var(--surface);border-color:var(--fg)}
+.hcside .hcw{display:flex;align-items:center;gap:6px;color:var(--fg)}
+.hcside .hcpl{font-size:.78rem}
+.hcside .hct2{font:700 2rem/1.1 Figtree,system-ui,sans-serif;color:var(--fg);letter-spacing:.02em}
+.hcside .hcdy{font-size:.74rem}
+.hcdf{text-align:center;margin:6px 0 0}
