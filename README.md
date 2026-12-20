@@ -132,4 +132,6 @@ L'app s'organitza en 5 pestanyes a la barra de baix: **Inici** (advent, compte e
 
 ## Plans per fer
 
-Executa `supabase_plans.sql` una vegada al projecte Supabase de l'app. Crea una taula nova sense modificar les que ja hi ha. A **Inici** els dos comptes autoritzats poden afegir-hi un títol i, si volen, detalls. Els plans es comparteixen amb l'altre compte sense sumar punts ni enviar avisos.
+Executa `supabase_plans.sql` una vegada al projecte Supabase de l'app. Crea una taula nova sense modificar les que ja hi ha. A **Inici** els dos comptes autoritzats poden afegir-hi un títol i, si volen, detalls. Els plans es comparteixen sense sumar punts. Un pla nou avisa només l’altre compte, als dispositius on hagi activat **Avisos → Activar avisos**. L’avís no mostra el títol ni els detalls del pla. A l’iPhone, cal obrir la web des de la icona de la pantalla d’inici.
+
+Per configurar els avisos de plans en un desplegament nou, aplica `pp-plans-edge.patch` al codi existent de l’Edge Function de notificacions, desplega-la sense canviar els secrets ni la configuració, i després executa `supabase_plans_push.sql`.

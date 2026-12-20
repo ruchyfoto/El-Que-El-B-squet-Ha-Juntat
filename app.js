@@ -1734,7 +1734,8 @@ function renderPush(){
     });
     body=h('div',null,h('p',{style:'margin:0 0 12px'},'T\'avisarem quan et sumin punts, quan l\'altra persona respongui els jocs, quan pugis de nivell o et preparin un premi, i a les 20:00 si tens alguna cosa pendent.'),on);
   }
-  z.replaceChildren(h('section',{class:'card'},h('h2',null,'Avisos al mòbil'),body));
+  z.replaceChildren(h('section',{class:'card'},h('h2',null,'Avisos al mòbil'),
+    h('p',{class:'tiny',style:'margin:0 0 12px'},'Amb els avisos activats, rebràs una notificació quan l’altra persona afegeixi un pla.'),body));
 }
 
 /* ---------- colors ---------- */

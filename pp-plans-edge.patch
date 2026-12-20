@@ -1,0 +1,8 @@
+--- a/index.ts
++++ b/index.ts
+@@ -385,4 +385,5 @@
+   try { body = await req.json(); } catch (_) {}
+   try {
++    if (body.table === "pp_plans") { const r = body.record, uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i; if (body.type !== "INSERT" || !r || typeof r.id !== "string" || typeof r.recipient !== "string" || !uuid.test(r.id) || !uuid.test(r.recipient)) return new Response("Invalid plan event", { status: 400 }); const { data: subs, error } = await sb.from("pp_push").select("endpoint,sub,by_user,player").eq("by_user", r.recipient); if (error) throw error; await Promise.all(["a", "b"].map(to => send({ subs: subs || [] }, { to, title: "Nou pla per fer", body: "Obre l’aplicació per veure el pla.", tag: `plan-${r.id}` }))); return Response.json({ devices: (subs || []).length }); }
+     const D = await load();
+     let msgs = [];
