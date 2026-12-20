@@ -436,3 +436,15 @@ body.hastabs .wrap{padding-bottom:88px}
 .hcside .hct2{font:700 2rem/1.1 Figtree,system-ui,sans-serif;color:var(--fg);letter-spacing:.02em}
 .hcside .hcdy{font-size:.74rem}
 .hcdf{text-align:center;margin:6px 0 0}
+
+/* Plans compartits */
+.plans-card .plans-intro{margin:0 0 12px}
+.plans-card textarea{min-height:64px}
+.plans-card .lab{display:block;margin-top:10px}
+.plans-card #plan-feedback{margin:8px 0 0}
+.plans-card #plan-list{margin-top:14px}
+.plans-card #plan-list>p{margin:0}
+.plans-list{list-style:none;margin:0;padding:0}
+.plans-list li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
+.plans-list li:last-child{padding-bottom:0}
+.plans-list p{margin:2px 0 0;color:var(--muted);white-space:pre-wrap}

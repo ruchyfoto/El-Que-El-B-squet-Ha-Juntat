@@ -129,3 +129,7 @@ A la pantalla d'ella: abans de l'1 de desembre no hi surt res. L'1 apareix la ta
 ## Pestanyes
 
 L'app s'organitza en 5 pestanyes a la barra de baix: **Inici** (advent, compte enrere, món, calendari), **Punts** (marcador, apuntar frases, premis, botiga), **Jocs** (pregunta del dia, això o allò, Quatre en ratlla), **Missatges** (xat i cartes) i **Mimos** (abraçades, petons, sorpresa). Cada pestanya mostra un puntet amb el que et queda pendent. L'app recorda l'última pestanya oberta.
+
+## Plans per fer
+
+Executa `supabase_plans.sql` una vegada al projecte Supabase de l'app. Crea una taula nova sense modificar les que ja hi ha. A **Inici** els dos comptes autoritzats poden afegir-hi un títol i, si volen, detalls. Els plans es comparteixen amb l'altre compte sense sumar punts ni enviar avisos.

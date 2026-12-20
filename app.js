@@ -2012,13 +2012,79 @@ function renderChallengeCard(){
     }},'Apunta\'l')):null));
 }
 
+/* ---------- plans compartits ---------- */
+var plansRows=null,plansError=false,plansRequest=0;
+function renderPlans(){
+  var z=$('plans');
+  if(!S.authed||!ready()||!S.who){z.hidden=true;z.replaceChildren();return;}
+  z.hidden=false;
+  if(!z.firstChild){
+    var title=h('input',{id:'plan-title',type:'text',required:true,maxlength:100,placeholder:'Ex.: Fer un pícnic'});
+    var notes=h('textarea',{id:'plan-notes',rows:2,maxlength:500});
+    var save=h('button',{id:'plan-save',class:'btn',type:'submit',disabled:true},'Afegeix el pla');
+    var feedback=h('p',{class:'tiny',id:'plan-feedback',role:'status',hidden:true});
+    var form=h('form',{onsubmit:function(e){
+      e.preventDefault();
+      if(save.disabled)return;
+      var t=title.value.trim(),n=notes.value.trim();
+      if(!t){title.setCustomValidity('Escriu el títol del pla.');title.reportValidity();return;}
+      save.dataset.saving='true';save.disabled=true;save.textContent='Desant…';feedback.hidden=true;
+      sb.from('pp_plans').insert({title:t,notes:n||null}).then(chk).then(function(){
+        if(!form.isConnected)return;
+        form.reset();feedback.textContent='Pla afegit.';feedback.hidden=false;loadPlans();
+      }).catch(function(){
+        if(!form.isConnected)return;
+        feedback.textContent='No s’ha pogut desar el pla. Comprova la connexió i torna-ho a provar.';feedback.hidden=false;
+      }).finally(function(){
+        if(!form.isConnected)return;
+        delete save.dataset.saving;save.textContent='Afegeix el pla';save.disabled=plansRows===null||plansError;
+      });
+    }},h('label',{class:'lab',for:'plan-title'},'Títol del pla'),title,
+      h('label',{class:'lab',for:'plan-notes'},'Detalls (opcional)'),notes,save,feedback);
+    title.addEventListener('input',function(){title.setCustomValidity('');});
+    z.append(h('section',{class:'card plans-card','aria-labelledby':'plans-heading'},
+      h('h2',{id:'plans-heading'},'Plans per fer'),
+      h('p',{class:'tiny plans-intro'},'Idees per fer junts. Tots dos podeu afegir-hi plans.'),
+      form,h('div',{id:'plan-list'})));
+  }
+  var saveButton=$('plan-save');
+  saveButton.disabled=saveButton.dataset.saving==='true'||plansRows===null||plansError;
+  var list=$('plan-list');
+  if(plansError){
+    list.replaceChildren(h('p',{class:'tiny',role:'status'},'No s’han pogut carregar els plans.'),
+      h('button',{class:'link',type:'button',onclick:loadPlans},'Torna-ho a provar'));
+  }else if(plansRows===null){
+    list.replaceChildren(h('p',{class:'tiny',role:'status'},'Carregant els plans…'));
+  }else if(!plansRows.length){
+    list.replaceChildren(h('p',{class:'tiny'},'Encara no hi ha cap pla. Afegiu-hi la primera idea!'));
+  }else{
+    list.replaceChildren(h('ul',{class:'plans-list','aria-label':'Plans afegits'},plansRows.map(function(p){
+      return h('li',null,h('strong',null,p.title),p.notes?h('p',null,p.notes):null);
+    })));
+  }
+}
+async function loadPlans(){
+  if(!S.authed)return;
+  var request=++plansRequest,rows=[],page=100;
+  try{
+    for(var offset=0;;offset+=page){
+      var res=chk(await sb.from('pp_plans').select('id,title,notes').order('ts',{ascending:false}).order('id',{ascending:false}).range(offset,offset+page-1));
+      if(request!==plansRequest||!S.authed)return;
+      rows=rows.concat(res.data||[]);
+      if(!res.data||res.data.length<page)break;
+    }
+    plansRows=rows;plansError=false;
+  }catch(e){if(request!==plansRequest||!S.authed)return;plansError=true;}
+  renderPlans();
+}
+
 function renderAll(){
   $('btn-names').hidden=!(S.authed&&S.cfgLoaded&&ready()&&!(cfg.names&&cfg.names[0]&&cfg.names[1]));
   $('btn-out').hidden=!S.authed;
   $('btn-colors').hidden=!(S.authed&&ready()&&S.who);
   $('btn-push').hidden=!(S.authed&&ready()&&S.who&&cfg.vapid);
   renderTabs();
-  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderTrivia();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderHcalc();renderShop();renderLetters();renderAdd();renderRewards();renderWall();
+  renderTop();renderBoard();renderColors();renderPush();syncPush();renderChallengeCard();renderMeet();renderWorld();renderChat();renderCal();renderGames();renderTrivia();renderC4();renderHugs();renderKisses();renderSurpriseCard();checkSurprise();renderAdvent();renderMemory();renderHcalc();renderShop();renderLetters();renderAdd();renderRewards();renderWall();renderPlans();
 }
 
 /* ---------- pestanyes (per tenir l'app ordenada) ---------- */
@@ -2044,6 +2110,7 @@ function setTab(t,keepScroll){
   renderTabs();
   if(!keepScroll)window.scrollTo(0,0);
   if(t==='msg'&&ready()&&S.who)renderChat();
+  if(t==='inici'&&S.authed)loadPlans();
 }
 function renderTabs(){
   var nav=$('tabbar');if(!nav)return;
@@ -2195,13 +2262,17 @@ var started=false;
 function start(){
   if(started){loadAll();return;}
   started=true;
-  sb.channel('punts').on('postgres_changes',{event:'*',schema:'public'},function(){loadAll();}).subscribe();
+  sb.channel('punts').on('postgres_changes',{event:'*',schema:'public'},function(change){
+    if(change&&change.table==='pp_plans'){if(S.tab==='inici')loadPlans();return;}
+    loadAll();
+  }).subscribe();
+  if(S.tab==='inici')loadPlans();
   loadAll();
 }
 $('btn-colors').addEventListener('click',function(){S.colorsOpen=!S.colorsOpen;renderColors();});
 $('btn-push').addEventListener('click',function(){S.pushOpen=!S.pushOpen;renderPush();});
 $('btn-out').addEventListener('click',function(){
-  sb.auth.signOut().then(function(){S.authed=false;S.colorsOpen=false;S.pushOpen=false;S.colors={a:null,b:null};applyColors();S.cfgLoaded=false;S.names=null;S.moments=[];S.rewards={};started=false;renderAll();});
+  sb.auth.signOut().then(function(){S.authed=false;S.colorsOpen=false;S.pushOpen=false;S.colors={a:null,b:null};applyColors();S.cfgLoaded=false;S.names=null;S.moments=[];S.rewards={};++plansRequest;plansRows=null;plansError=false;started=false;renderAll();});
 });
 if(!window.supabase||!cfg.url||cfg.url.indexOf('http')!==0||!cfg.key||/EL-TEU|LA-TEVA/.test(cfg.url+cfg.key)){S.setup=true;renderAll();}
 else{
