@@ -1007,139 +1007,92 @@ function nightPath(date){
   d+=sp.lat>=0?'L360 180L0 180Z':'L360 0L0 0Z';
   return {d:d,sun:sp};
 }
-var WV={k:1,x:0,y:0,busy:0,pend:0,tap:0,tx:0,ty:0},WK_MAX=8;
-function wvClamp(){
-  var w=360/WV.k,hh=180/WV.k;
-  WV.x=Math.max(0,Math.min(360-w,WV.x));WV.y=Math.max(0,Math.min(180-hh,WV.y));
+/* hora triada al mapa: minuts respecte d'ara. Arrossegar tota l'amplada del mapa = 24 h; passos de 5 min; màx. ±72 h */
+var WT={raw:0,off:0,id:null,x:0,sx:0,moved:false,busy:0,pend:0,tap:0,tx:0,ty:0},WT_MAX=4320,WM={night:null,sun:null};
+function wtClamp(){
+  WT.raw=Math.max(-WT_MAX,Math.min(WT_MAX,WT.raw));
+  WT.off=Math.round(WT.raw/5)*5;
+  if(WT.off===0)WT.off=0; /* evita -0 */
 }
-function wvZoom(nk,fx,fy){ /* (fx,fy) = punt del mapa que ha de quedar quiet a la pantalla */
-  nk=Math.max(1,Math.min(WK_MAX,nk));
-  var w=360/WV.k,hh=180/WV.k,rx=(fx-WV.x)/w,ry=(fy-WV.y)/hh;
-  WV.k=nk;WV.x=fx-rx*(360/nk);WV.y=fy-ry*(180/nk);wvClamp();
+function wtReset(){WT.raw=0;WT.off=0;}
+function wtLabel(off){
+  if(!off)return 'Ara mateix';
+  var a=Math.abs(off),hr=Math.floor(a/60),mn=a%60;
+  return 'Hora triada: '+(off>0?'+':'\u2212')+(hr?hr+' h':'')+(hr&&mn?' ':'')+(mn?mn+' min':'');
 }
 function worldMap(pins,date){
-  var svg=sv('svg',{viewBox:'0 0 360 180',class:'lmap wmap',role:'application',tabindex:'0','aria-label':'Mapa del món amb el dia i la nit ara mateix. Arrossega per moure’l, pessiga o fes servir la roda per ampliar, doble toc per tornar a la vista inicial.',preserveAspectRatio:'xMidYMid meet',style:'aspect-ratio:2/1'});
+  var svg=sv('svg',{viewBox:'0 0 360 180',class:'lmap wmap',role:'application',tabindex:'0','aria-label':'Mapa del món amb el dia i la nit. Arrossega cap als costats per canviar l\u2019hora, doble toc per tornar a ara. Amb el teclat: fletxes esquerra i dreta mouen una hora, 0 torna a ara.',preserveAspectRatio:'xMidYMid meet',style:'aspect-ratio:2/1'});
   var defs=sv('defs',null,[]),g=sv('linearGradient',{id:'ocean2',x1:'0',y1:'0',x2:'0',y2:'1'});
   g.append(sv('stop',{offset:'0','stop-color':'var(--ocean1)'}),sv('stop',{offset:'1','stop-color':'var(--ocean2)'}));
   defs.append(g);svg.append(defs);
   svg.append(sv('rect',{x:0,y:0,width:360,height:180,fill:'url(#ocean2)'}));
-
   var grat='',i;
   for(i=0;i<=360;i+=30)grat+='M'+i+' 0V180';
   for(i=0;i<=180;i+=30)grat+='M0 '+i+'H360';
   svg.append(sv('path',{d:grat,class:'grat','vector-effect':'non-scaling-stroke'}));
   if(LAND.d)svg.append(sv('path',{d:LAND.d,class:'land'}));
-  var nt=nightPath(date);
-  svg.append(sv('path',{d:nt.d,class:'night'}));
+  var nt=nightPath(date),night=sv('path',{d:nt.d,class:'night'});
+  svg.append(night);
   var sun=sv('text',{x:nt.sun.lon+180,y:90-nt.sun.lat,'text-anchor':'middle','dominant-baseline':'central','font-size':'11'},[document.createTextNode('☀️')]);
   svg.append(sun);
-  var items=[];
+  WM.night=night;WM.sun=sun;
   pins.forEach(function(p){
-    var x=+p.pl.lon+180,y=90-p.pl.lat;
+    var x=+p.pl.lon+180,y=90-p.pl.lat,rel=x/360,anchor=rel<.18?'start':(rel>.82?'end':'middle'),dx=anchor==='start'?-4:(anchor==='end'?4:0);
     var halo=sv('circle',{cx:x,cy:y,r:9,class:'halo',style:'fill:var(--'+p.who+')'}),pin=sv('circle',{cx:x,cy:y,r:4.2,class:'pin',style:'fill:var(--'+p.who+')'});
-    var tx=sv('text',{x:x,y:y-9,class:'plc','font-size':'10'});tx.textContent=p.label;
-    svg.append(halo,pin,tx);items.push({x:x,y:y,halo:halo,pin:pin,tx:tx});
+    var tx=sv('text',{x:x+dx,y:y-9,class:'plc','text-anchor':anchor,'font-size':'10'});tx.textContent=p.label;
+    svg.append(halo,pin,tx);
   });
-
-  /* pinta la vista actual i manté pins, sol i etiquetes a mida constant a qualsevol zoom */
-  function apply(){
-    var k=WV.k,w=360/k,hh=180/k;
-    svg.setAttribute('viewBox',WV.x+' '+WV.y+' '+w+' '+hh);
-    sun.setAttribute('font-size',11/k);
-    items.forEach(function(it){
-      var rel=(it.x-WV.x)/w,anchor=rel<.18?'start':(rel>.82?'end':'middle'),dx=anchor==='start'?-4/k:(anchor==='end'?4/k:0);
-      it.halo.setAttribute('r',9/k);it.pin.setAttribute('r',4.2/k);it.pin.style.strokeWidth=(.8/k)+'px';
-      it.tx.setAttribute('x',it.x+dx);it.tx.setAttribute('y',it.y-9/k);it.tx.setAttribute('text-anchor',anchor);
-      it.tx.setAttribute('font-size',10/k);it.tx.style.strokeWidth=(2.2/k)+'px';
-    });
-  }
-  function rect(){return svg.getBoundingClientRect();}
-  function mapPt(cx,cy){var r=rect();return {x:WV.x+(cx-r.left)/r.width*(360/WV.k),y:WV.y+(cy-r.top)/r.height*(180/WV.k)};}
-  var ptr={},ids=[];
+  /* arrossegar = moure l'hora (un sol dit/ratolí) */
   function endPtr(e){
-
-    if(!ptr[e.pointerId])return;
-    var q=ptr[e.pointerId],now=Date.now();
-    delete ptr[e.pointerId];ids=ids.filter(function(id){return id!==e.pointerId;});
-    WV.busy=ids.length;
-    if(!ids.length){
-      svg.classList.remove('mv');
-      if(e.type==='pointerup'&&!q.moved&&!q.multi){ /* toc: el segon toc seguit torna a la vista inicial */
-        if(now-WV.tap<350&&Math.abs(e.clientX-WV.tx)<30&&Math.abs(e.clientY-WV.ty)<30){WV.k=1;WV.x=0;WV.y=0;WV.tap=0;apply();}
-        else{WV.tap=now;WV.tx=e.clientX;WV.ty=e.clientY;}
-      }
-      if(WV.pend){WV.pend=0;renderWorld();}
+    if(WT.id===null||e.pointerId!==WT.id)return;
+    var moved=WT.moved,now=Date.now();
+    WT.id=null;WT.busy=0;svg.classList.remove('mv');
+    if(e.type==='pointerup'&&!moved){ /* doble toc: torna a ara */
+      if(now-WT.tap<350&&Math.abs(e.clientX-WT.tx)<30&&Math.abs(e.clientY-WT.ty)<30){wtReset();WT.tap=0;wUpdate();}
+      else{WT.tap=now;WT.tx=e.clientX;WT.ty=e.clientY;}
     }
+    if(WT.pend){WT.pend=0;renderWorld();}
   }
   svg.addEventListener('pointerdown',function(e){
     if(e.pointerType==='mouse'&&e.button!==0)return;
+    if(WT.id!==null)return; /* només un punter */
     try{svg.setPointerCapture(e.pointerId);}catch(_){}
-
-    ptr[e.pointerId]={x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,moved:false,multi:false};
-    ids.push(e.pointerId);WV.busy=ids.length;svg.classList.add('mv');
-    if(ids.length>1)ids.forEach(function(id){ptr[id].multi=true;});
-    e.preventDefault();
+    WT.id=e.pointerId;WT.x=e.clientX;WT.sx=e.clientX;WT.moved=false;WT.busy=1;
+    svg.classList.add('mv');e.preventDefault();
   });
   svg.addEventListener('pointermove',function(e){
-    var q=ptr[e.pointerId];if(!q)return;
-    var r=rect(),w=360/WV.k,hh=180/WV.k;
-    if(Math.abs(e.clientX-q.sx)+Math.abs(e.clientY-q.sy)>8)q.moved=true;
-    if(ids.length===1){
-      WV.x-=(e.clientX-q.x)/r.width*w;WV.y-=(e.clientY-q.y)/r.height*hh;wvClamp();
-    }else if(ids.length>=2){
-      var o=ptr[ids[0]===e.pointerId?ids[1]:ids[0]];
-      var pd=Math.sqrt(Math.pow(q.x-o.x,2)+Math.pow(q.y-o.y,2)),pmx=(q.x+o.x)/2,pmy=(q.y+o.y)/2;
-      var nd=Math.sqrt(Math.pow(e.clientX-o.x,2)+Math.pow(e.clientY-o.y,2)),nmx=(e.clientX+o.x)/2,nmy=(e.clientY+o.y)/2;
-      var f=pd>0?nd/pd:1,fp=mapPt(pmx,pmy);
-
-      wvZoom(WV.k*f,fp.x,fp.y);
-      WV.x-=(nmx-pmx)/r.width*(360/WV.k);WV.y-=(nmy-pmy)/r.height*(180/WV.k);wvClamp();
+    if(WT.id===null||e.pointerId!==WT.id)return;
+    var r=svg.getBoundingClientRect();
+    if(Math.abs(e.clientX-WT.sx)>6)WT.moved=true;
+    if(r.width>0){
+      /* arrossegar cap a la dreta mou la franja cap a l'est = enrere en el temps */
+      WT.raw-=(e.clientX-WT.x)/r.width*1440;wtClamp();
     }
-    q.x=e.clientX;q.y=e.clientY;apply();e.preventDefault();
+    WT.x=e.clientX;wUpdate();e.preventDefault();
   });
   svg.addEventListener('pointerup',endPtr);svg.addEventListener('pointercancel',endPtr);svg.addEventListener('lostpointercapture',endPtr);
-  svg.addEventListener('wheel',function(e){
-    e.preventDefault();
-    var fp=mapPt(e.clientX,e.clientY);
-    wvZoom(WV.k*Math.exp(-e.deltaY*(e.deltaMode===1?.05:.0015)),fp.x,fp.y);apply();
-  },{passive:false});
   svg.addEventListener('keydown',function(e){
-    var w=360/WV.k,hh=180/WV.k,c={x:WV.x+w/2,y:WV.y+hh/2},used=true;
-    if(e.key==='+'||e.key==='=')wvZoom(WV.k*1.5,c.x,c.y);
-    else if(e.key==='-'||e.key==='_')wvZoom(WV.k/1.5,c.x,c.y);
-    else if(e.key==='0'){WV.k=1;WV.x=0;WV.y=0;}
-
-    else if(e.key==='ArrowLeft'){WV.x-=w/5;wvClamp();}
-    else if(e.key==='ArrowRight'){WV.x+=w/5;wvClamp();}
-    else if(e.key==='ArrowUp'){WV.y-=hh/5;wvClamp();}
-    else if(e.key==='ArrowDown'){WV.y+=hh/5;wvClamp();}
+    var used=true;
+    if(e.key==='ArrowLeft'){WT.raw=WT.off-60;wtClamp();}
+    else if(e.key==='ArrowRight'){WT.raw=WT.off+60;wtClamp();}
+    else if(e.key==='0'||e.key==='Escape')wtReset();
     else used=false;
-    if(used){e.preventDefault();apply();}
+    if(used){e.preventDefault();wUpdate();}
   });
   svg.addEventListener('gesturestart',function(e){e.preventDefault();}); /* Safari: que no ampliï la pàgina */
-  apply();
   return svg;
 }
-/* hora triada al mapa: desplaçament en minuts respecte d'ara (-720..720, pas 15) */
-var WT={off:0};
-function wtLabel(off){
-  if(!off)return 'Ara mateix';
-  var a=Math.abs(off),hr=Math.floor(a/60),mn=a%60;
-  return (off>0?'+':'\u2212')+(hr?hr+' h':'')+(hr&&mn?' ':'')+(mn?mn+' min':'');
+/* actualitza franja de nit, sol, rellotges, etiquetes i resum, sense reconstruir el mapa */
+function wUpdate(){
+  var sel=new Date(Date.now()+WT.off*60000),nt=nightPath(sel);
+  if(WM.night)WM.night.setAttribute('d',nt.d);
+  if(WM.sun){WM.sun.setAttribute('x',nt.sun.lon+180);WM.sun.setAttribute('y',90-nt.sun.lat);}
+  wCols(sel);
 }
-function wtSet(v){
-  v=Math.round(v/15)*15;v=Math.max(-720,Math.min(720,v));
-  WT.off=v;var r=$('wtr');if(r)r.value=v;
-  wPaint();
-}
-/* repinta només el mapa i les fitxes; el lliscador no es toca mai, així no es talla l'arrossegament */
-function wPaint(){
-  var mb=$('wmapbox'),cb=$('wcolsbox');if(!mb||!cb||!ready()||!S.who)return;
+function wCols(sel){
+  var cb=$('wcolsbox');if(!cb||!ready()||!S.who)return;
   var me=S.who,ot=other(me),pm=S.places[me],po=S.places[ot];if(!pm||!po)return;
-  var real=new Date(),sel=new Date(real.getTime()+WT.off*60000),cols=[],days=[];
-  if(!WV.busy){ /* no repintis el mapa mentre es mou */
-    mb.replaceChildren(worldMap([{pl:pm,who:me,label:shortPlace(pm.name)},{pl:po,who:ot,label:shortPlace(po.name)}],sel));
-  }else WV.pend=1;
+  var real=new Date(),cols=[],days=[];
   [[me,pm],[ot,po]].forEach(function(x){
     var who=x[0],pl=x[1],off=placeOff(pl,sel),d=new Date(sel.getTime()+off*60000),hh=d.getUTCHours(),mm=d.getUTCMinutes();
     var offNow=placeOff(pl,real),dNow=new Date(real.getTime()+offNow*60000);
@@ -1159,26 +1112,22 @@ function wPaint(){
       h('div',{class:'tiny'},shortPlace(pl.name)+' · '+(day?'de dia':'de nit')+tag),wl));
   });
   cb.replaceChildren.apply(cb,cols);
-  var lab=$('wtlab'),ver=$('wtver');
+  var lab=$('wtlab'),ver=$('wtver'),bn=$('wtnow');
   if(lab)lab.textContent=wtLabel(WT.off);
   if(ver){
     ver.textContent=days[0]&&days[1]?'☀️ Als dos llocs és de dia':(!days[0]&&!days[1]?'🌙 Als dos llocs és de nit':'Un és de dia i l\u2019altre de nit');
     ver.className='wtver '+(days[0]===days[1]?'same':'diff');
   }
-  var rs=$('wtnow');if(rs)rs.disabled=!WT.off;
+  if(bn)bn.disabled=!WT.off;
 }
-function wtControl(){
-  var r=h('input',{type:'range',id:'wtr',min:'-720',max:'720',step:'15',value:String(WT.off),'aria-label':'Hora del mapa respecte d\u2019ara'});
-  r.addEventListener('input',function(){WT.off=+r.value;wPaint();});
-  function btn(id,txt,fn,lbl){var b=h('button',{type:'button',class:'wtb',id:id,'aria-label':lbl||txt},txt);b.addEventListener('click',fn);return b;}
-  return h('div',{class:'wt'},
-    h('div',{class:'wtrow wttop'},h('span',{class:'wtlab',id:'wtlab','aria-live':'polite'},wtLabel(WT.off)),h('span',{class:'wtver',id:'wtver'})),
-    h('div',{class:'wtrow'},
-      btn('wtm','\u22121 h',function(){wtSet(WT.off-60);},'Una hora enrere'),
-      r,
-      btn('wtp','+1 h',function(){wtSet(WT.off+60);},'Una hora endavant')),
-    h('div',{class:'wtscale tiny'},h('span',null,'\u221212 h'),h('span',null,'ara'),h('span',null,'+12 h')),
-    h('div',{class:'wtrow wtend'},btn('wtnow','Torna a ara',function(){wtSet(0);})));
+function wPaint(){
+  var mb=$('wmapbox');if(!mb||!ready()||!S.who)return;
+  var me=S.who,ot=other(me),pm=S.places[me],po=S.places[ot];if(!pm||!po)return;
+  var sel=new Date(Date.now()+WT.off*60000);
+  if(!WT.busy){ /* no reconstruyis el mapa mentre s'arrossega */
+    mb.replaceChildren(worldMap([{pl:pm,who:me,label:shortPlace(pm.name)},{pl:po,who:ot,label:shortPlace(po.name)}],sel));
+  }else WT.pend=1;
+  wCols(sel);
 }
 function renderWorld(){
   var z=$('world');if(!z)return;
@@ -1191,10 +1140,15 @@ function renderWorld(){
     return;
   }
   [pm,po].forEach(loadWx);
-  if(!$('wmapbox')||!$('wtr')){ /* esquelet: es crea una sola vegada, el lliscador no es reconstrueix */
+  if(!$('wmapbox')){
+    var bn=h('button',{type:'button',class:'wtb',id:'wtnow','aria-label':'Torna a l\u2019hora d\u2019ara'},'Torna a ara');
+    bn.addEventListener('click',function(){wtReset();wUpdate();});
     z.replaceChildren(h('section',{class:'card'},h('h2',null,'El món ara mateix'),
-      h('div',{id:'wmapbox'}),h('div',{class:'wcols',id:'wcolsbox'}),wtControl(),
-      h('p',{class:'tiny',style:'margin:10px 0 0'},'Mou el lliscador per veure quina hora i quina franja de nit hi ha als dos llocs: les hores i la nit són les de l\u2019hora triada, però el temps (temperatura i cel) és sempre el d\u2019ara mateix. Arrossega el mapa per moure\u2019l, amplia\u2019l amb dos dits o la roda, i fes doble toc per tornar a la vista inicial.')));
+      h('div',{id:'wmapbox'}),
+      h('div',{class:'wt'},h('div',{class:'wtrow wttop'},h('span',{class:'wtlab',id:'wtlab','aria-live':'polite'},wtLabel(WT.off)),bn),
+        h('div',{class:'wtver',id:'wtver'})),
+      h('div',{class:'wcols',id:'wcolsbox'}),
+      h('p',{class:'tiny',style:'margin:10px 0 0'},'Arrossega el mapa cap als costats per moure l\u2019hora (tota l\u2019amplada són unes 24 h) i veure si als dos llocs coincideix el dia o la nit. Doble toc al mapa o «Torna a ara» per tornar al present. Les hores i la nit són les de l\u2019hora triada; el temps (temperatura i cel) és sempre el d\u2019ara mateix.')));
   }
   wPaint();
 }

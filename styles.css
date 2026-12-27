@@ -455,18 +455,15 @@ body.hastabs .wrap{padding-bottom:88px}
 .lmap.wmap:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
 .lmap.wmap .land{vector-effect:non-scaling-stroke;stroke-width:.6px}
 
-/* control de l'hora del mapa */
+/* control de l'hora del mapa (arrossegant el mapa) */
 #wmapbox{display:block}
 .wt{margin:12px 0 0}
 .wt .wtrow{display:flex;align-items:center;gap:8px}
-.wt .wttop{justify-content:space-between;margin-bottom:4px;flex-wrap:wrap}
+.wt .wttop{justify-content:space-between;margin-bottom:2px}
 .wt .wtlab{font-weight:700;font-variant-numeric:tabular-nums}
-.wt .wtver{font-size:.85rem;font-weight:600}
+.wt .wtver{font-size:.85rem;font-weight:600;min-height:1.3em}
 .wt .wtver.same{color:var(--fg)}
 .wt .wtver.diff{opacity:.75}
-.wt input[type=range]{flex:1;min-width:0;height:36px;margin:0;accent-color:var(--fg);touch-action:pan-y;cursor:pointer}
-.wt .wtb{flex:none;min-width:48px;min-height:36px;padding:0 10px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.wt .wtb{flex:none;min-height:34px;padding:0 12px;border-radius:999px;border:1px solid rgba(128,128,128,.45);background:transparent;color:inherit;font:inherit;font-size:.85rem;cursor:pointer;-webkit-tap-highlight-color:transparent}
 .wt .wtb:disabled{opacity:.35;cursor:default}
 .wt .wtb:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
-.wt .wtscale{display:flex;justify-content:space-between;padding:0 62px;margin-top:-2px}
-.wt .wtend{justify-content:center;margin-top:8px}
