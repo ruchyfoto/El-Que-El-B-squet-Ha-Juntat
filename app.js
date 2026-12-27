@@ -945,7 +945,7 @@ function renderMeet(){
     var now=new Date(),off=placeOff(pl,now),d=new Date(now.getTime()+off*60000),hh=d.getUTCHours(),mm=d.getUTCMinutes();
     var mine=S.places[me],myOff=mine?placeOff(mine,now):-now.getTimezoneOffset(),diff=(off-myOff)/60;
     var approx=!(pl.tz&&tzOffMin(pl.tz,now)!=null);
-    var day=hh>=7&&hh<21,dtx=diff===0?'la mateixa hora':(diff>0?'+':'−')+Math.abs(Math.round(diff*10)/10).toString().replace('.',',')+' h respecte a tu';
+    var day=sunUp(+pl.lat,+pl.lon,now),dtx=diff===0?'la mateixa hora':(diff>0?'+':'−')+Math.abs(Math.round(diff*10)/10).toString().replace('.',',')+' h respecte a tu';
     parts.push(h('div',{class:'mclock'},h('span',{class:'sun'},day?'☀':'☾'),
       h('div',null,h('div',{class:'ctime'},nm(ot)+' · '+pad(hh)+':'+pad(mm)),
         h('div',{class:'tiny'},shortPlace(pl.name)+' · '+(day?'de dia':'de nit')+' · '+dtx+(approx?' (aprox.)':'')))));
@@ -989,6 +989,12 @@ function sunPos(date){
   var ra=Math.atan2(Math.cos(eps)*Math.sin(lam),Math.cos(lam))/rad;
   var gmst=(280.46061837+360.98564736629*n)%360;
   return {lat:dec/rad,lon:((ra-gmst)%360+540)%360-180};
+}
+/* el sol és per sobre de l'horitzó en aquest lloc i moment? (mateixa geometria que la franja de nit del mapa) */
+function sunUp(lat,lon,date){
+  var sp=sunPos(date),rad=Math.PI/180;
+  var H=((lon-sp.lon+540)%360-180)*rad;
+  return Math.sin(lat*rad)*Math.sin(sp.lat*rad)+Math.cos(lat*rad)*Math.cos(sp.lat*rad)*Math.cos(H)>0;
 }
 function nightPath(date){
   var sp=sunPos(date),rad=Math.PI/180,td=Math.tan(sp.lat*rad);
@@ -1137,7 +1143,7 @@ function wPaint(){
   [[me,pm],[ot,po]].forEach(function(x){
     var who=x[0],pl=x[1],off=placeOff(pl,sel),d=new Date(sel.getTime()+off*60000),hh=d.getUTCHours(),mm=d.getUTCMinutes();
     var offNow=placeOff(pl,real),dNow=new Date(real.getTime()+offNow*60000);
-    var day=hh>=7&&hh<21,dayNow=dNow.getUTCHours()>=7&&dNow.getUTCHours()<21;
+    var day=sunUp(+pl.lat,+pl.lon,sel),dayNow=sunUp(+pl.lat,+pl.lon,real);
     days.push(day);
     var dd=Math.floor(d.getTime()/864e5)-Math.floor(dNow.getTime()/864e5);
     var tag=dd<0?' · ahir':(dd>0?' · demà':'');
