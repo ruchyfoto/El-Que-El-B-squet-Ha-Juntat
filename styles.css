@@ -448,3 +448,9 @@ body.hastabs .wrap{padding-bottom:88px}
 .plans-list li{border-top:1px solid var(--line);padding:10px 0;overflow-wrap:anywhere}
 .plans-list li:last-child{padding-bottom:0}
 .plans-list p{margin:2px 0 0;color:var(--muted);white-space:pre-wrap}
+
+/* mapa del món mòbil: arrossegar i fer zoom */
+.lmap.wmap{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent;cursor:grab;overflow:hidden}
+.lmap.wmap.mv{cursor:grabbing}
+.lmap.wmap:focus-visible{outline:2px solid var(--fg);outline-offset:2px}
+.lmap.wmap .land{vector-effect:non-scaling-stroke;stroke-width:.6px}
