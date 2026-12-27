@@ -1114,33 +1114,83 @@ function worldMap(pins,date){
   apply();
   return svg;
 }
+/* hora triada al mapa: desplaçament en minuts respecte d'ara (-720..720, pas 15) */
+var WT={off:0};
+function wtLabel(off){
+  if(!off)return 'Ara mateix';
+  var a=Math.abs(off),hr=Math.floor(a/60),mn=a%60;
+  return (off>0?'+':'\u2212')+(hr?hr+' h':'')+(hr&&mn?' ':'')+(mn?mn+' min':'');
+}
+function wtSet(v){
+  v=Math.round(v/15)*15;v=Math.max(-720,Math.min(720,v));
+  WT.off=v;var r=$('wtr');if(r)r.value=v;
+  wPaint();
+}
+/* repinta només el mapa i les fitxes; el lliscador no es toca mai, així no es talla l'arrossegament */
+function wPaint(){
+  var mb=$('wmapbox'),cb=$('wcolsbox');if(!mb||!cb||!ready()||!S.who)return;
+  var me=S.who,ot=other(me),pm=S.places[me],po=S.places[ot];if(!pm||!po)return;
+  var real=new Date(),sel=new Date(real.getTime()+WT.off*60000),cols=[],days=[];
+  if(!WV.busy){ /* no repintis el mapa mentre es mou */
+    mb.replaceChildren(worldMap([{pl:pm,who:me,label:shortPlace(pm.name)},{pl:po,who:ot,label:shortPlace(po.name)}],sel));
+  }else WV.pend=1;
+  [[me,pm],[ot,po]].forEach(function(x){
+    var who=x[0],pl=x[1],off=placeOff(pl,sel),d=new Date(sel.getTime()+off*60000),hh=d.getUTCHours(),mm=d.getUTCMinutes();
+    var offNow=placeOff(pl,real),dNow=new Date(real.getTime()+offNow*60000);
+    var day=hh>=7&&hh<21,dayNow=dNow.getUTCHours()>=7&&dNow.getUTCHours()<21;
+    days.push(day);
+    var dd=Math.floor(d.getTime()/864e5)-Math.floor(dNow.getTime()/864e5);
+    var tag=dd<0?' · ahir':(dd>0?' · demà':'');
+    var w=S.wx[wxKey(pl)],wl;
+    if(w&&w.t!=null){
+      var m=wmo(w.code,w.day===1||w.day===true||(w.day==null&&dayNow));
+      wl=h('div',null,h('div',{class:'wwx'},h('span',{class:'wico','aria-hidden':'true'},m[0]),h('span',{class:'wt'},Math.round(w.t)+'°'),h('span',{class:'tiny'},m[1])),
+        WT.off?h('div',{class:'tiny'},'Temps d\u2019ara mateix'):null);
+    }else wl=h('div',{class:'tiny'},w&&w.fail?'No puc carregar el temps ara.':'Carregant el temps…');
+    cols.push(h('div',{class:'wcol'},
+      h('div',{class:'nm2'},h('span',{class:'dot',style:'background:var(--'+who+')'}),who===me?'Tu':nm(who)),
+      h('div',{class:'ctime'},pad(hh)+':'+pad(mm)),
+      h('div',{class:'tiny'},shortPlace(pl.name)+' · '+(day?'de dia':'de nit')+tag),wl));
+  });
+  cb.replaceChildren.apply(cb,cols);
+  var lab=$('wtlab'),ver=$('wtver');
+  if(lab)lab.textContent=wtLabel(WT.off);
+  if(ver){
+    ver.textContent=days[0]&&days[1]?'☀️ Als dos llocs és de dia':(!days[0]&&!days[1]?'🌙 Als dos llocs és de nit':'Un és de dia i l\u2019altre de nit');
+    ver.className='wtver '+(days[0]===days[1]?'same':'diff');
+  }
+  var rs=$('wtnow');if(rs)rs.disabled=!WT.off;
+}
+function wtControl(){
+  var r=h('input',{type:'range',id:'wtr',min:'-720',max:'720',step:'15',value:String(WT.off),'aria-label':'Hora del mapa respecte d\u2019ara'});
+  r.addEventListener('input',function(){WT.off=+r.value;wPaint();});
+  function btn(id,txt,fn,lbl){var b=h('button',{type:'button',class:'wtb',id:id,'aria-label':lbl||txt},txt);b.addEventListener('click',fn);return b;}
+  return h('div',{class:'wt'},
+    h('div',{class:'wtrow wttop'},h('span',{class:'wtlab',id:'wtlab','aria-live':'polite'},wtLabel(WT.off)),h('span',{class:'wtver',id:'wtver'})),
+    h('div',{class:'wtrow'},
+      btn('wtm','\u22121 h',function(){wtSet(WT.off-60);},'Una hora enrere'),
+      r,
+      btn('wtp','+1 h',function(){wtSet(WT.off+60);},'Una hora endavant')),
+    h('div',{class:'wtscale tiny'},h('span',null,'\u221212 h'),h('span',null,'ara'),h('span',null,'+12 h')),
+    h('div',{class:'wtrow wtend'},btn('wtnow','Torna a ara',function(){wtSet(0);})));
+}
 function renderWorld(){
   var z=$('world');if(!z)return;
-  if(WV.busy){WV.pend=1;return;} /* no repintis mentre es mou el mapa */
   if(!ready()||!S.who){z.replaceChildren();return;}
   loadLand();
-  var me=S.who,ot=other(me),pm=S.places[me],po=S.places[ot],now=new Date(),parts=[];
+  var me=S.who,ot=other(me),pm=S.places[me],po=S.places[ot];
   if(!pm||!po){
     z.replaceChildren(h('section',{class:'card'},h('h2',null,'El món ara mateix'),
       h('p',{class:'tiny',style:'margin:0'},'Perquè surti el mapa de dia i nit i el temps de cada ciutat, cadascú ha de dir on és a la pestanya Missatges, a l\u2019apartat Cartes.')));
     return;
   }
   [pm,po].forEach(loadWx);
-  var pins=[{pl:pm,who:me,label:shortPlace(pm.name)},{pl:po,who:ot,label:shortPlace(po.name)}];
-  parts.push(worldMap(pins,now));
-  var cols=[];
-  [[me,pm],[ot,po]].forEach(function(x){
-    var who=x[0],pl=x[1],off=placeOff(pl,now),d=new Date(now.getTime()+off*60000),hh=d.getUTCHours(),mm=d.getUTCMinutes();
-    var w=S.wx[wxKey(pl)],day=hh>=7&&hh<21,wl;
-    if(w&&w.t!=null){var m=wmo(w.code,w.day===1||w.day===true||(w.day==null&&day));wl=h('div',{class:'wwx'},h('span',{class:'wico','aria-hidden':'true'},m[0]),h('span',{class:'wt'},Math.round(w.t)+'°'),h('span',{class:'tiny'},m[1]));}
-    else wl=h('div',{class:'tiny'},w&&w.fail?'No puc carregar el temps ara.':'Carregant el temps…');
-    cols.push(h('div',{class:'wcol'},
-      h('div',{class:'nm2'},h('span',{class:'dot',style:'background:var(--'+who+')'}),who===me?'Tu':nm(who)),
-      h('div',{class:'ctime'},pad(hh)+':'+pad(mm)),
-      h('div',{class:'tiny'},shortPlace(pl.name)+' · '+(day?'de dia':'de nit')),wl));
-  });
-  parts.push(h('div',{class:'wcols'},cols),h('p',{class:'tiny',style:'margin:10px 0 0'},'La zona fosca és la nit ara mateix i es mou sola. Arrossega el mapa per moure\u2019l, amplia\u2019l amb dos dits o la roda, i fes doble toc per tornar a la vista inicial.'));
-  z.replaceChildren(h('section',{class:'card'},h('h2',null,'El món ara mateix'),parts));
+  if(!$('wmapbox')||!$('wtr')){ /* esquelet: es crea una sola vegada, el lliscador no es reconstrueix */
+    z.replaceChildren(h('section',{class:'card'},h('h2',null,'El món ara mateix'),
+      h('div',{id:'wmapbox'}),h('div',{class:'wcols',id:'wcolsbox'}),wtControl(),
+      h('p',{class:'tiny',style:'margin:10px 0 0'},'Mou el lliscador per veure quina hora i quina franja de nit hi ha als dos llocs: les hores i la nit són les de l\u2019hora triada, però el temps (temperatura i cel) és sempre el d\u2019ara mateix. Arrossega el mapa per moure\u2019l, amplia\u2019l amb dos dits o la roda, i fes doble toc per tornar a la vista inicial.')));
+  }
+  wPaint();
 }
 setInterval(function(){if(S.authed&&ready()&&S.who)renderWorld();},60000);
 
